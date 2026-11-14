@@ -101,29 +101,6 @@ CREATE TABLE passengers (
  CONSTRAINT ck_pass_email CHECK (email IS NULL OR CHAR_LENGTH(TRIM(email))>0)
 ) ENGINE=InnoDB;
 
-CREATE TABLE payments (
- payid VARCHAR(12) NOT NULL PRIMARY KEY,
- paidat DATETIME NOT NULL,
- paymeth ENUM('Cash','GCash','Card') NOT NULL,
- payref VARCHAR(30) NOT NULL,
- UNIQUE KEY uq_payment_receipt (payref),
- CONSTRAINT ck_payment_text CHECK (CHAR_LENGTH(TRIM(payid))>0 AND CHAR_LENGTH(TRIM(payref))>0)
-) ENGINE=InnoDB;
-
-CREATE TABLE paymethods (
- methcode VARCHAR(4) NOT NULL PRIMARY KEY,
- methname VARCHAR(30) NOT NULL,
- methdesc VARCHAR(120) NOT NULL,
- methstat ENUM('Active','Inactive') NOT NULL DEFAULT 'Active',
- UNIQUE KEY uq_meth_name (methname),
- CONSTRAINT ck_meth_text CHECK (CHAR_LENGTH(TRIM(methcode))>0 AND CHAR_LENGTH(TRIM(methname))>0 AND CHAR_LENGTH(TRIM(methdesc))>0)
-) ENGINE=InnoDB;
-
-INSERT INTO paymethods (methcode,methname,methdesc) VALUES
-('CSH','Cash','Payment received in cash at the counter'),
-('GCH','GCash','Payment received through GCash e-wallet'),
-('CRD','Card','Payment received by debit or credit card');
-
 CREATE TABLE bookings (
  bookno VARCHAR(12) NOT NULL PRIMARY KEY,
  passno VARCHAR(12) NOT NULL,
@@ -133,7 +110,7 @@ CREATE TABLE bookings (
  bookstat ENUM('Reserved','Paid','Cancelled') NOT NULL DEFAULT 'Reserved',
  quotfare DECIMAL(10,2) NOT NULL,
  paidat DATETIME NULL,
- methcode VARCHAR(4) NULL,
+ paymeth ENUM('Cash','GCash','Card') NULL,
  payref VARCHAR(30) NULL,
  UNIQUE KEY uq_booking_receipt (payref),
  UNIQUE KEY uq_booking_active_seat (tripno,(CASE WHEN bookstat IN ('Reserved','Paid') THEN seatno ELSE NULL END)),
@@ -143,13 +120,12 @@ CREATE TABLE bookings (
  KEY ix_booking_paid (paidat),
  CONSTRAINT fk_booking_pass FOREIGN KEY (passno) REFERENCES passengers(passno) ON DELETE RESTRICT ON UPDATE RESTRICT,
  CONSTRAINT fk_booking_trip FOREIGN KEY (tripno) REFERENCES trips(tripno) ON DELETE RESTRICT ON UPDATE RESTRICT,
- CONSTRAINT fk_booking_meth FOREIGN KEY (methcode) REFERENCES paymethods(methcode) ON DELETE RESTRICT ON UPDATE RESTRICT,
  CONSTRAINT ck_booking_ref CHECK (CHAR_LENGTH(TRIM(bookno))>0),
  CONSTRAINT ck_booking_seat CHECK (seatno>0),
  CONSTRAINT ck_booking_fare CHECK (quotfare>0),
  CONSTRAINT ck_booking_payment CHECK (
-  (bookstat='Paid' AND paidat IS NOT NULL AND paidat>=bookedat AND methcode IS NOT NULL AND payref IS NOT NULL AND CHAR_LENGTH(TRIM(payref))>0)
-  OR (bookstat IN ('Reserved','Cancelled') AND paidat IS NULL AND methcode IS NULL AND payref IS NULL))
+  (bookstat='Paid' AND paidat IS NOT NULL AND paidat>=bookedat AND paymeth IS NOT NULL AND payref IS NOT NULL AND CHAR_LENGTH(TRIM(payref))>0)
+  OR (bookstat IN ('Reserved','Cancelled') AND paidat IS NULL AND paymeth IS NULL AND payref IS NULL))
 ) ENGINE=InnoDB;
 
 -- Rules still requiring application transactions:

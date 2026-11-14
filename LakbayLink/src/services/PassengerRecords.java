@@ -45,6 +45,113 @@ public class PassengerRecords {
 		return passengers;
 	}
 	
+	public static void registration() {
+		try {
+			connection = DBConnection.getConnection();
+			
+			System.out.println("\n========REGISTRATION========");
+			
+			// get name
+			System.out.print("\nFull Name (First Name, Last Name): ");
+			String name = scan.nextLine();
+			
+			// get number
+			System.out.print("Phone Number: ");
+			String phone = scan.nextLine();
+			
+			// get email
+			System.out.println("Do you want to add an Email?[Y/N]");
+			String hasEmail;
+			String email = null;
+			
+			while(true) {
+				try {
+					hasEmail = scan.nextLine();
+					
+					switch(hasEmail.trim().toUpperCase()) {
+						case "Y": 
+							System.out.print("Email: ");
+							email = scan.nextLine();
+							break;
+						case "N":
+							break;
+						default:
+							throw new IllegalArgumentException("Invalid input! Please try again.");
+					}
+					
+					break;
+				} catch(IllegalArgumentException e) {
+					System.out.println(e.getMessage());
+				}
+			}
+			
+			
+			// get total passengers
+			PreparedStatement statement = connection.prepareStatement(
+	                "SELECT count(*) AS total FROM passengers;");
+			
+			int total = 0;
+
+			try (ResultSet result = statement.executeQuery()) {
+			    if (result.next()) {
+			        total = result.getInt("total");
+			    }
+			}
+			
+			if(total > 0) total++;
+			
+			int zeroes = 5;
+			
+			// get the digits of total
+			int total_digits = 0;
+			int temp = total;
+			while(temp > 0) {
+				temp /= 10;
+				total_digits++;
+				
+			}
+			
+			zeroes -= total_digits;
+			
+			// example id: PAX00073
+			String id = "PAX";
+			
+			// append zeroes if any
+			while(zeroes > 0) {
+				id += "0";
+				zeroes--;
+			}
+			
+			// append unique number
+			id += total;
+			
+			if(email != null) {
+				statement = connection.prepareStatement(
+					"INSERT INTO passengers (passno, fullname, phone, email) VALUES (?, ?, ?, ?)");
+				statement.setString(1, id);
+				statement.setString(2, name);
+				statement.setString(3, phone);
+				statement.setString(4, email);
+			}
+			else {
+				statement = connection.prepareStatement(
+						"INSERT INTO passengers (passno, fullname, phone) VALUES (?, ?, ?)");
+					statement.setString(1, id);
+					statement.setString(2, name);
+					statement.setString(3, phone);
+			}
+			
+			int inserted = statement.executeUpdate();
+			statement.close();
+			
+			if(inserted > 0) System.out.println("Successfully Registered!");
+			
+			search();
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
 	
 	public static void search() {
 		

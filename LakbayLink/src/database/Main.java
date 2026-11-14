@@ -1,5 +1,6 @@
 package database;
 
+import services.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.*;
@@ -9,25 +10,24 @@ public class Main {
 	private static Connection connection = null;
 	public static void main(String[] args) {
 		Scanner scan = new Scanner(System.in);
+		// get username
+		System.out.print("Username: ");
+		String username = scan.nextLine();
+						
+		// get password
+		System.out.print("Password: ");
+		String password = scan.nextLine();
 			
 		try {
-			Class.forName("com.mysql.cj.jdbc.Driver");
-				
-			String URL = "jdbc:mysql://localhost:3306/";
-				
-			// get username
-			System.out.print("Username: ");
-			String username = scan.nextLine();
-				
-			// get password
-			System.out.print("Password: ");
-			String password = scan.nextLine();
-					
-			connection = DriverManager.getConnection(URL, username, password);
+			// login user
+			DBConnection.setUser(username, password);
+			
+			// setup connection
+			connection = DBConnection.getConnection();
 				
 			// create database
 			String sql = Files.readString(
-							Path.of("C:\\Users\\Allan\\Downloads\\GROUP02 Project Initial DB Creation Script.sql")); // CHANGE PATH TO WHERE THE CREATION SCRIPT IS
+							Path.of("C:\\Users\\Allan\\OneDrive\\Desktop\\CCINFOM-LakbayLink\\GROUP02 Project Initial DB Creation Script.sql")); // CHANGE PATH TO WHERE THE CREATION SCRIPT IS
 				
 			
 			// remove single line comments
@@ -40,13 +40,23 @@ public class Main {
 			String[] commands = sql.split(";");
 				
 			Statement statement = connection.createStatement();
+
+			System.out.println("Total commands detected: " + commands.length);
 				
-			// execute each command if it exists
-			for (String command : commands) {
-				if (!command.trim().isEmpty()) {
-					statement.execute(command);
-				}
+			for (int i = 0; i < commands.length; i++) {
+			    String command = commands[i].trim();
+
+			    if (!command.isEmpty()) {
+			        System.out.println("BEFORE #" + (i + 1));
+			        System.out.println(command);
+
+			        statement.execute(command);
+
+			        System.out.println("AFTER #" + (i + 1));
+			    }
 			}
+
+			System.out.println("ALL COMMANDS COMPLETED!");
 			
 			// check if database has been created
 			ResultSet results = statement.executeQuery("SELECT opno, opname FROM operators;");
@@ -59,8 +69,11 @@ public class Main {
 								+ ", Name: " + name);
 			}
 				
+			PassengerRecords.search();
+			
 			statement.close();
 	        connection.close();
+	        scan.close();
 				
 		} catch (Exception e) {
 			e.printStackTrace();

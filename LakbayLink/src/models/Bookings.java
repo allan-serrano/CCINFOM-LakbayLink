@@ -10,7 +10,7 @@ public class Bookings {
 	private int seatno;
 	private LocalDateTime bookedat;
 	private String bookstat;
-    //used bigdecimal isntead of double
+    //used bigdecimal isntead of  double
     //helpful in storing the exact value of peso
     //so it matches with the quotfare DECIMAL(10,2) field
 	private BigDecimal quotfare;

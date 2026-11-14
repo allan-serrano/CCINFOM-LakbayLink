@@ -72,7 +72,7 @@ CREATE TABLE location_ref (
 CREATE TABLE trip_status_ref (
  statusno VARCHAR(12) NOT NULL PRIMARY KEY,
  statusname VARCHAR(30) NOT NULL,
- statusdesc VARCHAR(255) NOT NULL,
+ statusdesc VARCHAR(255) NOT NULL
 )ENGINE=InnoDB;
 
 CREATE TABLE trips (

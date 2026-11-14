@@ -69,6 +69,12 @@ CREATE TABLE location_ref (
  CONSTRAINT ck_location_text CHECK (CHAR_LENGTH(TRIM(locationcode))>0 AND CHAR_LENGTH(TRIM(locationname))>0 AND CHAR_LENGTH(TRIM(locationcity))>0)
 ) ENGINE=InnoDB;
 
+CREATE TABLE trip_status_ref (
+ statusno VARCHAR(12) NOT NULL PRIMARY KEY,
+ statusname VARCHAR(30) NOT NULL,
+ statusdesc VARCHAR(255) NOT NULL,
+)ENGINE=InnoDB;
+
 CREATE TABLE trips (
  tripno VARCHAR(12) NOT NULL PRIMARY KEY,
  plateno VARCHAR(12) NOT NULL,
@@ -77,13 +83,14 @@ CREATE TABLE trips (
  departs DATETIME NOT NULL,
  arrives DATETIME NOT NULL,
  fare DECIMAL(10,2) NOT NULL,
- tripstat ENUM('Scheduled','Departed','Completed','Cancelled') NOT NULL DEFAULT 'Scheduled',
+ tripstatno VARCHAR(12) NOT NULL,
  KEY ix_trip_bus_time (plateno,departs,arrives),
  KEY ix_trip_depart (departs),
  KEY ix_trip_route (orgcode,dstcode,departs),
  CONSTRAINT fk_trip_bus FOREIGN KEY (plateno) REFERENCES buses(plateno) ON DELETE RESTRICT ON UPDATE RESTRICT,
  CONSTRAINT fk_trip_org FOREIGN KEY (orgcode) REFERENCES location_ref(locationcode) ON DELETE RESTRICT ON UPDATE RESTRICT,
  CONSTRAINT fk_trip_dst FOREIGN KEY (dstcode) REFERENCES location_ref(locationcode) ON DELETE RESTRICT ON UPDATE RESTRICT,
+ CONSTRAINT fk_trip_status FOREIGN KEY (tripstatno) REFERENCES trip_status_ref(statusno) ON DELETE RESTRICT ON UPDATE RESTRICT,
  CONSTRAINT ck_trip_text CHECK (CHAR_LENGTH(TRIM(tripno))>0),
  CONSTRAINT ck_trip_route CHECK (orgcode<>dstcode),
  CONSTRAINT ck_trip_times CHECK (arrives>departs),

@@ -68,8 +68,9 @@ public class Main {
 				System.out.println("OPNO: " + id
 								+ ", Name: " + name);
 			}
-				
-			PassengerRecords.registration();
+			
+			// feel free to change this to show ur part's menu
+			PassengerRecords.recordsMenu();
 			
 			statement.close();
 	        connection.close();

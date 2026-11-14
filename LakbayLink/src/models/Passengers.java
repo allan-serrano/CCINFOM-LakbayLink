@@ -19,6 +19,8 @@ public class Passengers {
 		this.email = email;
 	}
 	
+	public void changeFullname(String fullname) {this.fullname = fullname;}
+	
 	public String getPassno() {return passno;}
 	public String getFullname() {return fullname;}
 	public String getPhone() {return phone;}

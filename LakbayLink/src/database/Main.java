@@ -69,7 +69,6 @@ public class Main {
 								+ ", Name: " + name);
 			}
 				
-			PassengerRecords.registration();
 			
 			statement.close();
 	        connection.close();

@@ -12,8 +12,9 @@ public class PassengerRecords {
 		while(true) {
 			System.out.println("\n========Passenger Records========"
 							+ "\n\n[1] Registration"
-							+ "\n\n[2] Update"
-							+ "\n\n[3] Search");
+							+ "\n[2] Update"
+							+ "\n[3] Search"
+							+ "\n[4] Go Back");
 			
 			int choice = 0;
 			
@@ -24,7 +25,7 @@ public class PassengerRecords {
 					String input = scan.nextLine();
 					choice = Integer.parseInt(input);
 								
-					if (choice <= 0 || choice > 3) throw new IllegalArgumentException("Invalid input! Please try again.");
+					if (choice <= 0 || choice > 4) throw new IllegalArgumentException("Invalid input! Please try again.");
 						break;
 				} catch(IllegalArgumentException e) {
 						System.out.println(e.getMessage());
@@ -43,30 +44,33 @@ public class PassengerRecords {
 					break;
 			}
 			
-			System.out.println("\nReturn to Passenger Records?[Y/N]: ");
-			String goback;
-			boolean quit = false;
-			while(true) {
-				try {
-					goback = scan.nextLine();
-					
-					switch(goback.trim().toUpperCase()) {
-						case "Y": 
-							break;
-						case "N":
-							quit = true;
-							break;
-						default:
-							throw new IllegalArgumentException("Invalid input! Please try again.");
+			if(choice != 4) {
+				System.out.print("\nReturn to Passenger Records?[Y/N]: ");
+				String goback;
+				boolean quit = false;
+				while(true) {
+					try {
+						goback = scan.nextLine();
+						
+						switch(goback.trim().toUpperCase()) {
+							case "Y": 
+								break;
+							case "N":
+								quit = true;
+								break;
+							default:
+								throw new IllegalArgumentException("Invalid input! Please try again: ");
+						}
+						
+						break;
+					} catch(IllegalArgumentException e) {
+						System.out.print(e.getMessage());
 					}
-					
-					break;
-				} catch(IllegalArgumentException e) {
-					System.out.println(e.getMessage());
 				}
+				
+				if (quit) break;
 			}
-			
-			if (quit) break;
+			else break;
 		}
 	}
 	
@@ -83,7 +87,8 @@ public class PassengerRecords {
 		System.out.print("Passno: " + passenger.getPassno()
 							+", Name: " + passenger.getFullname()
 							+", Phone: " + passenger.getPhone());
-		if (hasEmail) System.out.print(", Email: " + passenger.getEmail());
+		if (hasEmail && passenger.getEmail() == null) System.out.print(", Email: N/A");
+		else if (hasEmail) System.out.print(", Email: " + passenger.getEmail());
 		System.out.println();
 	}
 	
@@ -129,11 +134,14 @@ public class PassengerRecords {
 		
 			connection = DBConnection.getConnection();
 			
-			System.out.println("\n========REGISTRATION========");
+			System.out.println("\n========REGISTRATION========\n");
 			
 			// get name
-			System.out.print("\nFull Name (First Name, Last Name): ");
+			System.out.print("Last Name: ");
 			String name = scan.nextLine();
+			
+			System.out.print("First Name: ");
+			name = scan.nextLine() + " " + name;
 			
 			// get number
 			System.out.print("Phone Number: ");
@@ -156,7 +164,7 @@ public class PassengerRecords {
 						case "N":
 							break;
 						default:
-							throw new IllegalArgumentException("Invalid input! Please try again.");
+							throw new IllegalArgumentException("\nInvalid input! Please try again.");
 					}
 					
 					break;
@@ -180,30 +188,7 @@ public class PassengerRecords {
 			
 			if(total > 0) total++;
 			
-			int zeroes = 5;
-			
-			// get the digits of total
-			int total_digits = 0;
-			int temp = total;
-			while(temp > 0) {
-				temp /= 10;
-				total_digits++;
-				
-			}
-			
-			zeroes -= total_digits;
-			
-			// example id: PAX00073
-			String id = "PAX";
-			
-			// append zeroes if any
-			while(zeroes > 0) {
-				id += "0";
-				zeroes--;
-			}
-			
-			// append unique number
-			id += total;
+			String id = "PAX" + String.format("%05d", total);
 			
 			if(email != null) {
 				statement = connection.prepareStatement(
@@ -227,7 +212,7 @@ public class PassengerRecords {
 			if(inserted > 0) System.out.println("Successfully Registered!");
 	}
 	
-	public static Passengers search() throws SQLException{
+	public static Passengers search() throws SQLException, NullPointerException{
 		connection = DBConnection.getConnection();
 			
 		System.out.println("\n========SEARCH========");
@@ -270,6 +255,7 @@ public class PassengerRecords {
 		int index = Integer.parseInt(scan.nextLine());
 		
 		// TODO: ADD CASE FOR WHEN THERE IS NO MATCH
+		if(index == 0) throw new NullPointerException("No Passenger was Found.");
 		return passengers.get(index - 1);
 	}
 	
@@ -279,13 +265,44 @@ public class PassengerRecords {
 		System.out.println("\n========UPDATE========");
 		
 		Passengers passenger = null;
-		try {
-			passenger = search();
-		} catch(Exception e) {
-			e.printStackTrace();
+		
+		// if no passenger was found, ask the user for another input
+		// or give the option to leave.
+		searchLoop:
+		while(true) {
+			try {
+				passenger = search();
+				break;
+			} catch(NullPointerException NP) {
+				System.out.println(NP.getMessage() + " Try again? [Y/N]");
+				
+				boolean validChoice = false;
+
+				while (!validChoice) {
+					System.out.print("Choice: ");
+				    String choice = scan.nextLine().toUpperCase();
+
+				    switch(choice) {
+				        case "Y":
+				            validChoice = true;
+				            break;
+
+				        case "N":
+				            validChoice = true;
+				            break searchLoop;
+
+				        default:
+				            System.out.println("Invalid input! Please try again.");
+				    }
+				}
+				
+			// TODO: UPDATE THIS ERROR HANDLING
+			} catch(SQLException e) {
+				e.printStackTrace();
+			}
 		}
 		
-		if (passenger == null) throw new NullPointerException("Passenger was not found.");
+		if (passenger == null) throw new NullPointerException("No Passenger was Found.");
 		
 		
 		displayPassenger(passenger);

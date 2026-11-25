@@ -150,23 +150,15 @@ CREATE TABLE bookings (
 -- All event dates fall in 2025. Same-day checks are assumed completed before departures.
 -- Contact numbers are placeholders; do not use them to contact anyone.
 -- Row counts: operators=4, buses=12, sleeperchecks=56, trips=1095, passengers=600, bookings=18621.
-START TRANSACTION;
-
--- =====================================================================
--- G02_busbooking : sample data population script
--- Run AFTER the schema script (buses -> seated/sleeper subtype design). Safe to paste straight into MySQL 8.0.13+
--- (Workbench / CLI). Insert order respects all foreign keys.
--- Reference "now" for the data is 2026-11-08 12:00 (trips before that are
--- Completed/Departed, later ones Scheduled).
--- =====================================================================
-
 -- =====================================================================
 -- Bus reservation system: sample data population script
 -- Target: MySQL 8.0.13+ (functional unique indexes required by schema)
--- NOTE: schema fix needed first: remove trailing comma after statusdesc
---       in trip_status_ref ("statusdesc VARCHAR(255) NOT NULL," -> no comma).
+-- Run against your existing database (select it with USE before running).
 -- Load order respects all foreign keys. Wrapped in one transaction.
 -- =====================================================================
+START TRANSACTION;
+
+
 -- ======================================================================
 -- operators
 -- ======================================================================
@@ -219,7 +211,7 @@ INSERT INTO trip_status_ref (statusno, statusname, statusdesc) VALUES
   ('TS02', 'Boarding', 'Passengers are currently boarding'),
   ('TS03', 'Departed', 'Bus has left the origin terminal'),
   ('TS04', 'Arrived', 'Bus has arrived at the destination'),
-  ('TS05', 'Delayed', 'Departure delayed; new time to be announced'),
+  ('TS05', 'Delayed', 'Departure delayed, new time to be announced'),
   ('TS06', 'Cancelled', 'Trip was cancelled by the operator');
 
 
@@ -287,66 +279,66 @@ INSERT INTO buses (plateno, opno, fleetno, bustype, capacity, busstat) VALUES
 -- ======================================================================
 -- seated (subtype of buses)
 -- ======================================================================
-INSERT INTO seated (plateno, pitchcm, recldeg, bustype) VALUES
-  ('NEF-9563', 77.79, 135, 'Seated'),
-  ('PQR-4167', 81.41, 135, 'Seated'),
-  ('PQR-3907', 80.01, 115, 'Seated'),
-  ('GHI-2849', 83.21, 105, 'Seated'),
-  ('VWX-5614', 76.99, 105, 'Seated'),
-  ('MNO-3429', 79.27, 105, 'Seated'),
-  ('NCD-3467', 79.36, 120, 'Seated'),
-  ('VWX-3529', 74.95, 120, 'Seated'),
-  ('VWX-9493', 85.28, 135, 'Seated'),
-  ('NCD-9108', 77.83, 150, 'Seated'),
-  ('STU-7958', 81.93, 120, 'Seated'),
-  ('PQR-7086', 75.83, 135, 'Seated'),
-  ('GHI-8190', 84.95, 115, 'Seated'),
-  ('JKL-8212', 81.21, 150, 'Seated'),
-  ('MNO-8369', 76.19, 110, 'Seated'),
-  ('PQR-2754', 80.21, 115, 'Seated'),
-  ('ABC-3322', 79.32, 150, 'Seated'),
-  ('DEF-8986', 78.11, 150, 'Seated'),
-  ('PQR-5842', 79.53, 150, 'Seated'),
-  ('GHI-3891', 77.57, 150, 'Seated'),
-  ('JKL-2852', 82.47, 150, 'Seated'),
-  ('ABC-5115', 82.33, 120, 'Seated'),
-  ('NCD-1890', 85.07, 150, 'Seated'),
-  ('MNO-5158', 85.98, 120, 'Seated'),
-  ('PQR-3615', 84.33, 105, 'Seated');
+INSERT INTO seated (plateno, pitchcm, recldeg) VALUES
+  ('NEF-9563', 77.79, 135),
+  ('PQR-4167', 81.41, 135),
+  ('PQR-3907', 80.01, 115),
+  ('GHI-2849', 83.21, 105),
+  ('VWX-5614', 76.99, 105),
+  ('MNO-3429', 79.27, 105),
+  ('NCD-3467', 79.36, 120),
+  ('VWX-3529', 74.95, 120),
+  ('VWX-9493', 85.28, 135),
+  ('NCD-9108', 77.83, 150),
+  ('STU-7958', 81.93, 120),
+  ('PQR-7086', 75.83, 135),
+  ('GHI-8190', 84.95, 115),
+  ('JKL-8212', 81.21, 150),
+  ('MNO-8369', 76.19, 110),
+  ('PQR-2754', 80.21, 115),
+  ('ABC-3322', 79.32, 150),
+  ('DEF-8986', 78.11, 150),
+  ('PQR-5842', 79.53, 150),
+  ('GHI-3891', 77.57, 150),
+  ('JKL-2852', 82.47, 150),
+  ('ABC-5115', 82.33, 120),
+  ('NCD-1890', 85.07, 150),
+  ('MNO-5158', 85.98, 120),
+  ('PQR-3615', 84.33, 105);
 
-INSERT INTO seated (plateno, pitchcm, recldeg, bustype) VALUES
-  ('GHI-8520', 75.34, 110, 'Seated'),
-  ('JKL-3612', 74.78, 120, 'Seated'),
-  ('VWX-2178', 82.56, 120, 'Seated'),
-  ('NEF-5472', 76.93, 135, 'Seated'),
-  ('STU-2098', 75.06, 105, 'Seated'),
-  ('DEF-8203', 82.75, 115, 'Seated'),
-  ('MNO-1260', 78.44, 105, 'Seated'),
-  ('DEF-5248', 76.41, 135, 'Seated'),
-  ('STU-3406', 85.66, 115, 'Seated');
+INSERT INTO seated (plateno, pitchcm, recldeg) VALUES
+  ('GHI-8520', 75.34, 110),
+  ('JKL-3612', 74.78, 120),
+  ('VWX-2178', 82.56, 120),
+  ('NEF-5472', 76.93, 135),
+  ('STU-2098', 75.06, 105),
+  ('DEF-8203', 82.75, 115),
+  ('MNO-1260', 78.44, 105),
+  ('DEF-5248', 76.41, 135),
+  ('STU-3406', 85.66, 115);
 
 
 -- ======================================================================
 -- sleeper (subtype of buses)
 -- ======================================================================
-INSERT INTO sleeper (plateno, berthlen, berthwid, bustype) VALUES
-  ('NGH-3046', 202.54, 81.29, 'Sleeper'),
-  ('NEF-3311', 185.9, 65.47, 'Sleeper'),
-  ('NEF-6473', 197.0, 72.65, 'Sleeper'),
-  ('STU-8821', 196.23, 71.08, 'Sleeper'),
-  ('NCD-6934', 196.13, 74.24, 'Sleeper'),
-  ('NGH-9394', 202.79, 84.96, 'Sleeper'),
-  ('JKL-1462', 187.81, 67.3, 'Sleeper'),
-  ('NGH-3766', 191.32, 65.48, 'Sleeper'),
-  ('VWX-5792', 204.74, 73.41, 'Sleeper'),
-  ('NEF-1119', 187.19, 77.62, 'Sleeper'),
-  ('MNO-8099', 186.17, 79.42, 'Sleeper'),
-  ('NGH-9231', 204.46, 74.29, 'Sleeper'),
-  ('NCD-1746', 197.84, 69.53, 'Sleeper'),
-  ('PQR-1432', 189.93, 74.31, 'Sleeper'),
-  ('DEF-4516', 185.99, 79.79, 'Sleeper'),
-  ('ABC-7712', 192.1, 70.15, 'Sleeper'),
-  ('MNO-8805', 197.95, 72.84, 'Sleeper');
+INSERT INTO sleeper (plateno, berthlen, berthwid) VALUES
+  ('NGH-3046', 202.54, 81.29),
+  ('NEF-3311', 185.9, 65.47),
+  ('NEF-6473', 197.0, 72.65),
+  ('STU-8821', 196.23, 71.08),
+  ('NCD-6934', 196.13, 74.24),
+  ('NGH-9394', 202.79, 84.96),
+  ('JKL-1462', 187.81, 67.3),
+  ('NGH-3766', 191.32, 65.48),
+  ('VWX-5792', 204.74, 73.41),
+  ('NEF-1119', 187.19, 77.62),
+  ('MNO-8099', 186.17, 79.42),
+  ('NGH-9231', 204.46, 74.29),
+  ('NCD-1746', 197.84, 69.53),
+  ('PQR-1432', 189.93, 74.31),
+  ('DEF-4516', 185.99, 79.79),
+  ('ABC-7712', 192.1, 70.15),
+  ('MNO-8805', 197.95, 72.84);
 
 
 -- ======================================================================
@@ -3874,9 +3866,3 @@ JOIN buses bu ON bu.plateno=t.plateno
 JOIN bookings b ON b.tripno=t.tripno AND b.bookstat IN ('Reserved','Paid')
 GROUP BY t.tripno, bu.capacity
 HAVING active_seats>bu.capacity;
-
--- Optional cleanup (reverse FK order):
--- DELETE FROM bookings; DELETE FROM passengers; DELETE FROM trips; DELETE FROM trip_status_ref;
--- DELETE FROM location_ref; DELETE FROM sleeperchecks; DELETE FROM sleeper; DELETE FROM seated;
--- DELETE FROM buses; DELETE FROM operators;
-

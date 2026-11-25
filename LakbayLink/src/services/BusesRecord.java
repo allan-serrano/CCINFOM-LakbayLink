@@ -1,5 +1,7 @@
 package services;
 import database.DBConnection;
+import models.*;
+
 import java.util.*;
 import java.sql.*;
 
@@ -47,6 +49,7 @@ public class BusesRecord {
 
     private static void register() throws SQLException {
         connect = DBConnection.getConnection();
+        boolean validity;
 
         String sql = "SELECT * FROM operators WHERE opstat = 'Active'";
         PreparedStatement a = connect.prepareStatement(sql);
@@ -55,18 +58,33 @@ public class BusesRecord {
         System.out.println("Active Operators:");
         System.out.printf("%-10s | %-40s | %-20s | %s-10", "opno", "operator name", "phone", "status\n");
 
-        while (activeOperators.next()) {
-            String opno = activeOperators.getString("opno");
-            String opname = activeOperators.getString("opname");
-            String phone = activeOperators.getString("phone");
-            String opstat = activeOperators.getString("opstat");
-
-            System.out.printf("%-10s | %-40s | %-20s | %s-10\n", opno, opname, phone, opstat);
-        }
-
-        System.out.println("Input the Operator Number of an Active Operator");
-        // Reminder to self: Add self-checking if the opno is valid
+        ArrayList<Operators> operators = new ArrayList<Operators>();
         String opno = input.nextLine();
+        validity = false;
+        do {
+            while (activeOperators.next()) {
+                opno = activeOperators.getString("opno");
+                String opname = activeOperators.getString("opname");
+                String phone = activeOperators.getString("phone");
+                String opstat = activeOperators.getString("opstat");
+
+                operators.add(new Operators(opno,opname,phone,opstat));
+
+                System.out.printf("%-10s | %-40s | %-20s | %s-10\n", opno, opname, phone, opstat);
+            }
+
+            System.out.println("Input the Operator Number of an Active Operator");
+            // Reminder to self: Add self-checking if the opno is valid
+            opno = input.nextLine();
+            for (Operators op : operators) {
+                if (opno.equals(op.getOpno())) {
+                    validity = true;
+                    break;
+                }
+            }
+            System.out.println("Invalid input, please try again.");
+        } while (validity == false);
+        
 
 
         System.out.println("Input Registration Plate: ");
@@ -203,6 +221,7 @@ public class BusesRecord {
     private static void search() throws SQLException {
         connect = DBConnection.getConnection();
         PreparedStatement statement;
+        String sql;
 
         boolean run = true;
         while (run) {
@@ -218,13 +237,61 @@ public class BusesRecord {
                 case 1: 
                     String plateno = input.nextLine();
                 
-                    String sql = "SELECT * FROM buses WHERE plateno = ?"; 
+                    sql = "SELECT * FROM buses WHERE plateno = ?"; 
                     
                     statement = connect.prepareStatement(sql);
                     statement.setString(0,plateno);
                     break;
-                case 2: ; break;
-                case 3: ; break;
+
+
+                case 2: 
+                    sql = "SELECT * FROM operators WHERE opstat = 'Active'";
+                    PreparedStatement a = connect.prepareStatement(sql);
+                    ResultSet activeOperators = a.executeQuery();
+
+                    String opno = input.nextLine();
+                    ArrayList<Operators> operators = new ArrayList<Operators>();
+                    boolean validity;
+                    validity = false;
+                    do {
+                        while (activeOperators.next()) {
+                            opno = activeOperators.getString("opno");
+                            String opname = activeOperators.getString("opname");
+                            String phone = activeOperators.getString("phone");
+                            String opstat = activeOperators.getString("opstat");
+
+                            operators.add(new Operators(opno,opname,phone,opstat));
+
+                            System.out.printf("%-10s | %-40s | %-20s | %s-10\n", opno, opname, phone, opstat);
+                        }
+
+                        System.out.println("Input the Operator Number of an Active Operator");
+                        // Reminder to self: Add self-checking if the opno is valid
+                        opno = input.nextLine();
+                        for (Operators op : operators) {
+                            if (opno.equals(op.getOpno())) {
+                                validity = true;
+                                break;
+                            }
+                        }
+                        System.out.println("Invalid input, please try again.");
+                    } while (validity == false);
+
+                    sql = "SELECT * FROM buses WHERE opno = ?"; 
+
+                    statement = connect.prepareStatement(sql);
+                    statement.setString(0,opno);
+                    break;
+
+                case 3: 
+                    String fleetno = input.nextLine();
+                
+                    sql = "SELECT * FROM buses WHERE fleetno = ?"; 
+                    
+                    statement = connect.prepareStatement(sql);
+                    statement.setString(0,fleetno);
+                    break;
+
                 default:
                     System.out.println("Invalid input, please try again.");
             }

@@ -1,7 +1,5 @@
 package models;
 
-import java.text.DecimalFormat;
-
 public class Buses {
 	private String plateno;
 	private String opno;
@@ -41,11 +39,20 @@ public class Buses {
 	public String getPlateno() {return plateno;}
 	public String getOpno() {return opno;}
 	public String getFleetno() {return fleetno;}
-	public String getbustype() {return phone;}
-	public String getPhone() {return phone;}
-	public String getPhone() {return phone;}
-	public String getEmail() throws NullPointerException {
-		return email;
+	public String getbustype() {return bustype;}
+	public int getCapacity() {return capacity;}
+	public String getBusstat() {return busstat;}
+	public double getPitchcm() throws NullPointerException {
+		return pitchcm;
+	}
+    public double getRecldeg() throws NullPointerException {
+		return recldeg;
+	}
+    public double getBerthlen() throws NullPointerException {
+		return berthlen;
+	}
+    public double getBerthwid() throws NullPointerException {
+		return berthwid;
 	}
 }
 

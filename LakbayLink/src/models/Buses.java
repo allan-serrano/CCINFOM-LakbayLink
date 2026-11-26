@@ -16,7 +16,7 @@ public class Buses {
 
 	
 	// Seated
-	public Buses(String plateno, String opno, String fleetno, String bustype, int capacity, String busstat, String type, double info1, double info2) {
+	public Buses(String plateno, String opno, String fleetno, String bustype, int capacity, String busstat, double info1, double info2) {
 		this.plateno = plateno;
 		this.opno = opno;
 		this.fleetno = fleetno;
@@ -24,12 +24,12 @@ public class Buses {
 		this.capacity = capacity;
 		this.busstat = busstat;
 
-        if (type == "Seated") {
+        if (bustype.equals("Seated")) {
             this.pitchcm = info1;
 		    this.recldeg = info2;
         }
 
-        if (type == "Sleeper") {
+        if (bustype.equals("Sleeper")) {
             this.berthlen = info1;
 		    this.berthwid = info2;
         }

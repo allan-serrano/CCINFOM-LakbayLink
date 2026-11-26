@@ -6,7 +6,7 @@ import java.sql.SQLException;
 
 public class DBConnection {
     // store credentials in one central place
-    private static final String URL = "jdbc:mysql://localhost:3306/G02_busbooking";
+    private static final String URL = "jdbc:mysql://127.0.0.1:3306/G02_busbooking";
     private static String USER;
     private static String PASSWORD;
 

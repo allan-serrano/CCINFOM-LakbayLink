@@ -7,75 +7,93 @@ import java.sql.*;
 import java.util.Scanner;
 
 public class Main {
-	private static Connection connection = null;
 	public static void main(String[] args) {
 		Scanner scan = new Scanner(System.in);
-		// get username
-		System.out.print("Username: ");
-		String username = scan.nextLine();
-						
-		// get password
-		System.out.print("Password: ");
-		String password = scan.nextLine();
+		while(true) {
+			// get username
+			System.out.print("Username: ");
+			String username = scan.nextLine();
+							
+			// get password
+			System.out.print("Password: ");
+			String password = scan.nextLine();
 			
-		try {
-			// login user
 			DBConnection.setUser(username, password);
 			
-			// setup connection
-			connection = DBConnection.getConnection();
+			try (
+				Connection connection = DBConnection.getConnection();
+				Statement statement = connection.createStatement()
+				) {
+				// create database
+				String sql = Files.readString(
+								Path.of("src", "database", "GROUP02 Project Initial DB Creation Script.sql")); // CHANGE PATH TO WHERE THE CREATION SCRIPT IS
+					
 				
-			// create database
-			String sql = Files.readString(
-							Path.of("C:\\Users\\Allan\\OneDrive\\Desktop\\CCINFOM-LakbayLink\\GROUP02 Project Initial DB Creation Script.sql")); // CHANGE PATH TO WHERE THE CREATION SCRIPT IS
+				// remove single line comments
+				sql = sql.replaceAll("(?m)^\\s*--.*$", "");
+	
+				// remove block comments
+				sql = sql.replaceAll("(?s)/\\*.*?\\*/", "");
 				
-			
-			// remove single line comments
-			sql = sql.replaceAll("(?m)^\\s*--.*$", "");
-
-			// remove block comments
-			sql = sql.replaceAll("(?s)/\\*.*?\\*/", "");
-			
-			// extract each command
-			String[] commands = sql.split(";");
+				// extract each command
+				String[] commands = sql.split(";");
+				System.out.println("Total commands detected: " + commands.length);
+					
+				for (int i = 0; i < commands.length; i++) {
+				    String command = commands[i].trim();
+	
+				    if (!command.isEmpty()) {
+				        System.out.println("BEFORE #" + (i + 1));
+				        System.out.println(command);
+	
+				        statement.execute(command);
+	
+				        System.out.println("AFTER #" + (i + 1));
+				    }
+				}
+	
+				System.out.println("ALL COMMANDS COMPLETED!");
 				
-			Statement statement = connection.createStatement();
-
-			System.out.println("Total commands detected: " + commands.length);
+				// check if database has been created
+				try (ResultSet results = statement.executeQuery("SELECT opno, opname FROM operators;")) { 
+					while (results.next()) {
+						String id = results.getString("opno");
+						String name = results.getString("opname");
+						
+						System.out.println("OPNO: " + id
+										+ ", Name: " + name);
+					}
+				}
 				
-			for (int i = 0; i < commands.length; i++) {
-			    String command = commands[i].trim();
+				// feel free to change this to show ur part's menu
+				PassengerRecords.recordsMenu();		
+				break;
+			} catch (SQLException e) {
+				// error code: 1045 is for invalid username/password
+				// error code: 1044 is for denied access to database
+				// error code: 1143 is for insufficient permissions (command denied)
+			    int errorCode = e.getErrorCode();
 
-			    if (!command.isEmpty()) {
-			        System.out.println("BEFORE #" + (i + 1));
-			        System.out.println(command);
+			    switch (errorCode) {
+			        case 1045:
+			            System.out.println("\nInvalid username or password! Try again!\n");
+			            break;
 
-			        statement.execute(command);
-
-			        System.out.println("AFTER #" + (i + 1));
+			        case 1044: // TODO: make cases for other error codes
+			        case 1142:
+			        case 1143:
+			            System.out.println("\nYou do not have permission to access this resource.");
+			            break;
+			        default:
+			            System.out.println("\nSQL Error (" + errorCode + "): " + e.getMessage());
+			            e.printStackTrace();
+			            break;
 			    }
+			} catch (Exception e) {
+				e.printStackTrace();
+				break;
 			}
-
-			System.out.println("ALL COMMANDS COMPLETED!");
-			
-			// check if database has been created
-			ResultSet results = statement.executeQuery("SELECT opno, opname FROM operators;");
-			
-			while (results.next()) {
-				String id = results.getString("opno");
-				String name = results.getString("opname");
-				
-				System.out.println("OPNO: " + id
-								+ ", Name: " + name);
-			}
-				
-			
-			statement.close();
-	        connection.close();
-	        scan.close();
-				
-		} catch (Exception e) {
-			e.printStackTrace();
 		}
+        scan.close();
 	}
 }

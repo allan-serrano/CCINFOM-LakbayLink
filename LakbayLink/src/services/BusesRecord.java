@@ -222,15 +222,22 @@ public class BusesRecord {
         connect = DBConnection.getConnection();
         PreparedStatement statement;
         String sql;
+        boolean validity;
+        boolean goback = false;
 
         boolean run = true;
         while (run) {
+            if (goback) {
+                goback = false;
+                break;
+            }
             System.out.println("Search Buses via: ");
             System.out.println("[1] Plate Number ");
             System.out.println("[2] Operator ");
             System.out.println("[3] Fleet Number ");
             System.out.println("[4] Category ");
             System.out.println("[5] Availability Status ");
+            System.out.println("[6] Exit Search Menu ");
             System.out.println("Input choice: ");
             int choice = Integer.parseInt(input.nextLine());
             switch (choice) {
@@ -240,7 +247,7 @@ public class BusesRecord {
                     sql = "SELECT * FROM buses WHERE plateno = ?"; 
                     
                     statement = connect.prepareStatement(sql);
-                    statement.setString(0,plateno);
+                    statement.setString(1,plateno);
                     break;
 
 
@@ -251,7 +258,7 @@ public class BusesRecord {
 
                     String opno = input.nextLine();
                     ArrayList<Operators> operators = new ArrayList<Operators>();
-                    boolean validity;
+                    
                     validity = false;
                     do {
                         while (activeOperators.next()) {
@@ -280,7 +287,7 @@ public class BusesRecord {
                     sql = "SELECT * FROM buses WHERE opno = ?"; 
 
                     statement = connect.prepareStatement(sql);
-                    statement.setString(0,opno);
+                    statement.setString(1,opno);
                     break;
 
                 case 3: 
@@ -289,7 +296,82 @@ public class BusesRecord {
                     sql = "SELECT * FROM buses WHERE fleetno = ?"; 
                     
                     statement = connect.prepareStatement(sql);
-                    statement.setString(0,fleetno);
+                    statement.setString(1,fleetno);
+                    break;
+
+                case 4: 
+                    validity = false;
+                    sql = "SELECT * FROM buses b JOIN ? s ON b.plateno = s.plateno";
+                    statement = connect.prepareStatement(sql);
+                    do {
+                        System.out.println("[1] Seated ");
+                        System.out.println("[2] Sleeper ");
+                        System.out.println("[3] Return ");
+                        int option = Integer.parseInt(input.nextLine());
+                        switch (option) {
+                            case 1:
+                                statement.setString(1, "seated");
+                                validity = true;
+                                break;
+                            case 2:
+                               statement.setString(1, "sleeper");
+                                validity = true;
+                                break;
+                            case 3:
+                                goback = true;
+                                validity = true;
+                                break; 
+                            default:
+                                System.out.println("Invalid input, please try again.");
+                        }
+                    } while (validity == false);
+                    
+                    if (goback) {
+                        goback = false;
+                        break;
+                    }
+                    break;
+
+                case 5:
+                    validity = false;
+                    sql = "SELECT * FROM buses WHERE busstat = ?";
+                    statement = connect.prepareStatement(sql);
+                    do {
+                        System.out.println("[1] Active ");
+                        System.out.println("[2] Maintenance ");
+                        System.out.println("[3] Retired ");
+                        System.out.println("[4] Return ");
+                        int option = Integer.parseInt(input.nextLine());
+                        sql = "SELECT * FROM buses WHERE busstat = ?";
+                        switch (option) {
+                            case 1:
+                                statement.setString(1, "Active");
+                                validity = true;
+                                break;
+                            case 2:
+                                statement.setString(1, "Maintenance");
+                                validity = true;
+                                break;
+                            case 3:
+                                statement.setString(1, "Retired");
+                                validity = true;
+                                break;
+                            case 4:
+                                goback = true;
+                                validity = true;
+                                break; 
+                            default:
+                                System.out.println("Invalid input, please try again.");
+                        }
+                    } while (validity == false);
+                    
+                    if (goback) {
+                        goback = false;
+                        break;
+                    }
+                    break;
+                case 6:
+                    goback = true;
                     break;
 
                 default:
@@ -302,6 +384,41 @@ public class BusesRecord {
     }
 
     // update func
+    private static void update() throws SQLException {
+        connect = DBConnection.getConnection();
+        PreparedStatement statement;
+        String sql;
+        boolean validity;
+        boolean goback = false;
+
+        boolean run = true;
+        while (run) {
+            if (goback) {
+                goback = false;
+                break;
+            }
+            System.out.println("Search Buses via: ");
+            System.out.println("[1] Plate Number ");
+            System.out.println("[2] Operator ");
+            System.out.println("[3] Fleet Number ");
+            System.out.println("[4] Category ");
+            System.out.println("[5] Availability Status ");
+            System.out.println("[6] Exit Search Menu ");
+            System.out.println("Input choice: ");
+            int choice = Integer.parseInt(input.nextLine());
+            switch (choice) {
+                case 6:
+                    goback = true;
+                    break;
+
+                default:
+                    System.out.println("Invalid input, please try again.");
+            }
+        }
+
+        
+
+    }
     
     // delete func
 }

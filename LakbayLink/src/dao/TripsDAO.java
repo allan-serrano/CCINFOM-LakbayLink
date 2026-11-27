@@ -122,7 +122,7 @@ public class TripsDAO{
     }
     
     
-    public ArrayList<Trips> searchTrips(String tripno, String operatorname, String orgname, String orgcity, String dstname, String dstcity, Timestamp departsL, Timestamp departsH, String tripstatno) throws SQLException
+    public ArrayList<Trips> searchTrips(String tripno, String operatorname, String orgname, String orgcity, String dstname, String dstcity, Timestamp departsL, Timestamp departsH, String tripstatname) throws SQLException
     {       
         try(Connection conn = DBConnection.getConnection()){
             var sb = new StringBuilder();
@@ -137,7 +137,7 @@ public class TripsDAO{
                 JOIN operators o ON b.opno = o.opno 
                 JOIN location_ref org ON t.orgcode = org.locationcode 
                 JOIN location_ref dst ON t.dstcode = dst.locationcode 
-                JOIN trip_status_ref ts ON t.tripstatno = ts.statusno 
+                JOIN trip_status_ref ts ON t.tripstatno = tsr.statusno 
                 WHERE 1=1
                 """);
                 
@@ -169,7 +169,7 @@ public class TripsDAO{
                 }
                 
                 if(tripstatno != null){
-                    sb.append(" AND tripstatno = ?");
+                    sb.append(" AND tripstatname = ?");
                 }
   
                     

@@ -1,6 +1,7 @@
 package services;
 import database.DBConnection;
 import models.*;
+import dao.*;
 
 import java.util.*;
 import java.sql.*;
@@ -21,6 +22,7 @@ public class BusesRecord {
             System.out.println("[2] Search Records");
             System.out.println("[3] Update Record");
             System.out.println("[4] Delete Record");
+            System.out.println("[0] Return");
             int choice = Integer.parseInt(input.nextLine());
 
             switch (choice) {
@@ -54,38 +56,25 @@ public class BusesRecord {
         connect = DBConnection.getConnection();
         boolean validity;
 
-        String sql = "SELECT * FROM operators WHERE opstat = 'Active'";
-        PreparedStatement a = connect.prepareStatement(sql);
-        ResultSet activeOperators = a.executeQuery();
+        Operators.displayInfoHeader();
 
-        System.out.println("Active Operators:");
-        System.out.printf("%-10s | %-40s | %-20s | %s-10", "opno", "operator name", "phone", "status\n");
-
-        ArrayList<Operators> operators = new ArrayList<Operators>();
-        String opno;
+        ArrayList<Operators> operators = OperatorsDAO.getActiveOperators();
         validity = false;
+        String opno;
         do {
-            while (activeOperators.next()) {
-                opno = activeOperators.getString("opno");
-                String opname = activeOperators.getString("opname");
-                String phone = activeOperators.getString("phone");
-                String opstat = activeOperators.getString("opstat");
-
-                operators.add(new Operators(opno,opname,phone,opstat));
-
-                System.out.printf("%-10s | %-40s | %-20s | %s-10\n", opno, opname, phone, opstat);
+            System.out.println("Active Operators:");
+            for (int i = 0;i<operators.size();i++) {
+                operators.get(i).displayInfo();
             }
-
             System.out.println("Input the Operator Number of an Active Operator");
-            // Reminder to self: Add self-checking if the opno is valid
             opno = input.nextLine();
-            for (Operators op : operators) {
-                if (opno.equals(op.getOpno())) {
+            for (int i = 0;i<operators.size();i++) {
+                if (opno.equals(operators.get(i).getOpno())) {
                     validity = true;
                     break;
                 }
             }
-            System.out.println("Invalid input, please try again.");
+            if (!validity)System.out.println("Invalid input, please try again.");
         } while (validity == false);
         
 
@@ -96,8 +85,7 @@ public class BusesRecord {
         System.out.println("Input Fleet Number: ");
         String fleetno = input.nextLine();
 
-        
-        String bustype = "Seated";
+        int bustype = 1;
         boolean run = true;
         while (run) {
             System.out.println("Bus Types: ");
@@ -106,39 +94,36 @@ public class BusesRecord {
             System.out.println("Input Bus Type: ");
             int choice = Integer.parseInt(input.nextLine());
             switch (choice) {
-                case 1: bustype = "Seated"; run = false; break;
-                case 2: bustype = "Sleeper"; run = false; break;
+                case 1: case 2: bustype = choice; run = false; break;
                 default:
                     System.out.println("Invalid input, please try again.");
             }
         }
 
-        double pitchcm = 0.0;
-        double recldeg = 0.0;
-        if (bustype == "Seated") {
+        // Alternate tables
+        double info1 = 0.0, info2 = 0.0;
+        if (bustype == 1) {
             System.out.println("Input Seat Pitch (cm): ");
-            pitchcm = Double.parseDouble(input.nextLine());
+            info1 = Double.parseDouble(input.nextLine());
 
             System.out.println("Input Maximum recline angle (degrees): ");
-            recldeg = Double.parseDouble(input.nextLine());
+            info2 = Double.parseDouble(input.nextLine());
         }
 
-        double berthlen = 0.0;
-        double berthwid = 0.0;
-        if (bustype == "Sleeper") {
+        if (bustype == 2) {
             System.out.println("Input Berth Length (cm): ");
-            berthlen = Double.parseDouble(input.nextLine());
+            info1 = Double.parseDouble(input.nextLine());
 
             System.out.println("Input Berth Width (degrees): ");
-            berthwid = Double.parseDouble(input.nextLine());
+            info2 = Double.parseDouble(input.nextLine());
         }
 
         System.out.println("Input capacity: ");
         int capacity = Integer.parseInt(input.nextLine());
 
-        String busstat = "Maintenance";
-        run = true;
-        while (run) {
+        int busstat = 1;
+        validity = false;
+        while (!validity) {
             System.out.println("Bus Types: ");
             System.out.println("[1] Active ");
             System.out.println("[2] Maintenance ");
@@ -146,71 +131,42 @@ public class BusesRecord {
             System.out.println("Input Bus Type: ");
             int choice = Integer.parseInt(input.nextLine());
             switch (choice) {
-                case 1: busstat = "Active"; run = false; break;
-                case 2: busstat = "Maintenance"; run = false; break;
-                case 3: busstat = "Retired"; run = false; break;
+                case 1: case 2: case 3: busstat = choice; validity = true; break;
                 default:
                     System.out.println("Invalid input, please try again.");
             }
         }
-        
 
+        // Previews output table
+        System.out.println("Preview:");
+        Buses.displayInfoHeader();
+        Buses.previewBusInfo(plateno, opno, fleetno, bustype, capacity, busstat, info1, info2);
+        System.out.println("Is this correct? [Y/N]");
+        String ans;
 
-        sql = "INSERT INTO buses(plateno, opno, fleetno, bustype, capacity, busstat) VALUES (?, ?, ?, ?, ?, ?)";
-
-        a = connect.prepareStatement(sql);
-            a.setString(0,plateno);
-            a.setString(1,opno);
-            a.setString(2,fleetno);
-            a.setString(3,bustype);
-            a.setInt(4,capacity);
-            a.setString(5,busstat);
-
-        int inserted = a.executeUpdate();
-		a.close();
-
-        if (inserted > 0) {
-            System.out.println("Inserted Bus Info Successfully");
-        }
-
-        // SQL Seated
-        if (bustype.equals("Seated")) {
-            sql = "INSERT INTO seated(plateno, pitchcm, recldeg) VALUES (?,?,?)";
-
-            a = connect.prepareStatement(sql);
-                a.setString(0,plateno);
-                a.setDouble(1,pitchcm);
-                a.setDouble(2,recldeg);
-
-            inserted = a.executeUpdate();
-            a.close();
-
-            if (inserted > 0) {
-                System.out.println("Inserted Seated Info Successfully");
-            }
-
-        }
-
-        // SQL Seated
-        if (bustype.equals("Sleeper")) {
-            sql = "INSERT INTO sleeper(plateno, berthlen, berthwid) VALUES (?,?,?)";
-
-            a = connect.prepareStatement(sql);
-                a.setString(0,plateno);
-                a.setDouble(1,berthlen);
-                a.setDouble(2,berthwid);
-
-            inserted = a.executeUpdate();
-            a.close();
-
-            if (inserted > 0) {
-                System.out.println("Inserted Sleeper Info Successfully");
+        // Will this be pushed?
+        run = true;
+        while(run) {
+            ans = input.nextLine();
+            switch(ans.trim().toUpperCase()) {
+                case "Y": 
+                    validity = true;
+                    run = false;
+                    break;
+                case "N":
+                    validity = false;
+                    run = false;
+                    break;
+                default:
+                    System.out.println("Invalid input! Please try again!");
+                    break;
             }
         }
-
-        
-
-
+        if (validity) {
+            int inserts = BusesDAO.insert(plateno, opno, fleetno, bustype, capacity, busstat, info1, info2);
+            if (inserts > 0) System.out.println("Sucessfully inserted info");
+        }
+        else System.out.println("Insertion cancelled");
 
     }
 
@@ -222,10 +178,7 @@ public class BusesRecord {
         // Search via availability status
 
     private static ArrayList<Buses> search() throws SQLException {
-        connect = DBConnection.getConnection();
         ArrayList<Buses> buses = new ArrayList<Buses>();
-        PreparedStatement statement = connect.prepareStatement("SELECT * FROM buses");
-        String sql;
         boolean validity = false;
         boolean goback = false;
 
@@ -235,147 +188,105 @@ public class BusesRecord {
                 goback = false;
                 break;
             }
-            System.out.println("Search Buses via: ");
+            System.out.println("Search Buses");
             System.out.println("[1] Plate Number ");
             System.out.println("[2] Operator ");
             System.out.println("[3] Fleet Number ");
             System.out.println("[4] Category ");
             System.out.println("[5] Availability Status ");
-            System.out.println("[6] Exit Search Menu ");
+            System.out.println("[0] Exit Search Menu ");
             System.out.println("Input choice: ");
             int choice = Integer.parseInt(input.nextLine());
             switch (choice) {
                 case 1: 
                     String plateno = input.nextLine();
-                
-                    sql = "SELECT * FROM buses b LEFT JOIN seated s ON b.plateno = s.plateno LEFT JOIN sleeper sl ON b.plateno = sl.plateno WHERE plateno = ?"; 
-                    
-                    statement = connect.prepareStatement(sql);
-                    statement.setString(1,plateno);
+                    buses = BusesDAO.getmatches(plateno, choice);
                     break;
 
-
-                case 2: 
-                    sql = "SELECT * FROM operators WHERE opstat = 'Active'";
-                    PreparedStatement a = connect.prepareStatement(sql);
-                    ResultSet activeOperators = a.executeQuery();
+                case 2:
 
                     String opno = input.nextLine();
-                    ArrayList<Operators> operators = new ArrayList<Operators>();
+                    ArrayList<Operators> operators = OperatorsDAO.getActiveOperators();
                     
                     validity = false;
                     do {
-                        while (activeOperators.next()) {
-                            opno = activeOperators.getString("opno");
-                            String opname = activeOperators.getString("opname");
-                            String phone = activeOperators.getString("phone");
-                            String opstat = activeOperators.getString("opstat");
-
-                            operators.add(new Operators(opno,opname,phone,opstat));
-
-                            System.out.printf("%-10s | %-40s | %-20s | %s-10\n", opno, opname, phone, opstat);
+                        Operators.displayInfoHeader();
+                        for (int i = 0;i<operators.size();i++) {
+                            operators.get(i).displayInfo();
                         }
 
                         System.out.println("Input the Operator Number of an Active Operator");
                         // Reminder to self: Add self-checking if the opno is valid
                         opno = input.nextLine();
-                        for (Operators op : operators) {
-                            if (opno.equals(op.getOpno())) {
+                        for (int i = 0;i<operators.size();i++) {
+                            if (opno.equals(operators.get(i).getOpno())) {
                                 validity = true;
                                 break;
                             }
                         }
-                        System.out.println("Invalid input, please try again.");
+                        if (!validity) System.out.println("Invalid input, please try again.");
                     } while (validity == false);
-
-                    sql = "SELECT * FROM buses b LEFT JOIN seated s ON b.plateno = s.plateno LEFT JOIN sleeper sl ON b.plateno = sl.plateno WHERE opno = ?"; 
-
-                    statement = connect.prepareStatement(sql);
-                    statement.setString(1,opno);
+                    buses = BusesDAO.getmatches(opno, choice);
                     break;
 
                 case 3: 
                     String fleetno = input.nextLine();
-                
-                    sql = "SELECT * FROM buses b LEFT JOIN seated s ON b.plateno = s.plateno LEFT JOIN sleeper sl ON b.plateno = sl.plateno WHERE fleetno = ?"; 
-                    
-                    statement = connect.prepareStatement(sql);
-                    statement.setString(1,fleetno);
+                    buses = BusesDAO.getmatches(fleetno, choice);
+            
                     break;
 
                 case 4: 
                     validity = false;
-                    sql = "SELECT * FROM buses b LEFT JOIN seated s ON b.plateno = s.plateno LEFT JOIN sleeper sl ON b.plateno = sl.plateno WHERE bustype = ?";
-                    statement = connect.prepareStatement(sql);
                     do {
                         System.out.println("[1] Seated ");
                         System.out.println("[2] Sleeper ");
-                        System.out.println("[3] Return ");
-                        int option = Integer.parseInt(input.nextLine());
-                        switch (option) {
-                            case 1:
-                                statement.setString(1, "Seated");
+                        System.out.println("[0] Return ");
+                        String option = (input.nextLine());
+                        switch (Integer.parseInt(option)) {
+                            case 1: case 2:
+                                buses = BusesDAO.getmatches(option, choice);
                                 validity = true;
+                                run = false;
                                 break;
-                            case 2:
-                               statement.setString(1, "Sleeper");
-                                validity = true;
-                                break;
-                            case 3:
+                            case 0:
                                 goback = true;
                                 validity = true;
                                 break; 
                             default:
                                 System.out.println("Invalid input, please try again.");
                         }
+                        if (goback) {
+                            goback = false;
+                            break;
+                        }
                     } while (validity == false);
-                    
-                    if (goback) {
-                        goback = false;
-                        break;
-                    }
                     break;
 
                 case 5:
                     validity = false;
-                    sql = "SELECT * FROM buses WHERE busstat = ?";
-                    statement = connect.prepareStatement(sql);
                     do {
                         System.out.println("[1] Active ");
                         System.out.println("[2] Maintenance ");
                         System.out.println("[3] Retired ");
-                        System.out.println("[4] Return ");
-                        int option = Integer.parseInt(input.nextLine());
-                        sql = "SELECT * FROM buses WHERE busstat = ?";
-                        switch (option) {
-                            case 1:
-                                statement.setString(1, "Active");
+                        System.out.println("[0] Return ");
+                        String option = input.nextLine();
+                        switch (Integer.parseInt(option)) {
+                            case 1: case 2: case 3:
+                                buses = BusesDAO.getmatches(option, choice);
                                 validity = true;
+                                run = false;
                                 break;
-                            case 2:
-                                statement.setString(1, "Maintenance");
-                                validity = true;
-                                break;
-                            case 3:
-                                statement.setString(1, "Retired");
-                                validity = true;
-                                break;
-                            case 4:
-                                goback = true;
+                            case 0:
                                 validity = true;
                                 break; 
                             default:
                                 System.out.println("Invalid input, please try again.");
                         }
                     } while (validity == false);
-                    
-                    if (goback) {
-                        goback = false;
-                        break;
-                    }
                     break;
-                case 6:
+                case 0:
                     goback = true;
+                    run = false;
                     break;
 
                 default:
@@ -384,63 +295,16 @@ public class BusesRecord {
         }
         if (goback) {
             goback = false;
-            return null;
+            return new ArrayList<Buses>();
         }
 
-        ResultSet busesList = statement.executeQuery();
-        int selection = 0;
-        System.out.printf("%-10s | %-10s | %-10s | %s-10 | %s-5 | %s-10 |%s-8|%s-8|%s-8|%s-8| \n", "plateno", "opno", "fleetno", "Type", "cap", "busstat", "pitchcm", "recldeg", "berthlen", "berthwid");
-
-        // get all the buses' info
-        do {
-            while (busesList.next()) {
-                String plateno = busesList.getString("plateno");
-                String opno = busesList.getString("opno");
-                String fleetno = busesList.getString("fleetno");
-                String bustype = busesList.getString("bustype");
-                int capacity = busesList.getInt("capacity");
-                String busstat = busesList.getString("busstat");
-                double pitchcm = busesList.getDouble("pitchcm");
-                if (busesList.wasNull()) {
-                    selection = 1;
-                }
-                double recldeg = busesList.getDouble("recldeg");
-                if (busesList.wasNull()) {
-                    selection = 1;
-                }
-                double berthlen = busesList.getDouble("berthlen");
-                if (busesList.wasNull()) {
-                    selection = 0;
-                }
-                double berthwid = busesList.getDouble("berthwid");
-                if (busesList.wasNull()) {
-                    selection = 0;
-                }
-                double info1;
-                double info2;
-
-                switch (selection) {
-                    default:
-                    case 1: info1 = pitchcm; info2 = recldeg; break;
-                    case 2: info1 = berthlen; info2 = berthwid; break;
-                }
-                
-                Buses busInfo = new Buses(plateno,opno,fleetno,bustype,capacity,busstat,info1,info2);
-
-                buses.add(busInfo);
-
-                busInfo.displayBusInfo();
-            }
-            
-        } while (validity == false);
-        statement.close();
+        
         return buses;
     }
 
     // update func
     private static void update() throws SQLException {
         connect = DBConnection.getConnection();
-        PreparedStatement statement;
         String sql;
         boolean validity = false;
         boolean goback = false;
@@ -451,10 +315,11 @@ public class BusesRecord {
         do {
             ArrayList<Buses> busList = search();
             if (busList.size() == 0) {
-
+                System.out.println("No buses found!");
+                return;
             }
             else {
-                busList.get(0).displayInfoHeader();
+                Buses.displayInfoHeader();
                 for (int i = 0;i<busList.size();i++) {
                     busList.get(i).displayBusInfo();
                 }
@@ -491,63 +356,32 @@ public class BusesRecord {
                 goback = false;
                 break;
             }
-            bus.displayInfoHeader();
+            Buses.displayInfoHeader();
             bus.displayBusInfo();
             System.out.println("Update: ");
-            System.out.println("[1] Operator ");
-            System.out.println("[2] Fleet Number ");
-            System.out.println("[3] Category ");
-            System.out.println("[4] Capacity ");
-            System.out.println("[5] Availability Status ");
+            System.out.println("[1] Category ");
+            System.out.println("[2] Capacity ");
+            System.out.println("[3] Availability Status ");
+
             if (bus.getbustype().equals("Seated")) {
-                System.out.println("[6] Seat Pitch (cm) ");
-                System.out.println("[7] Seat Maximum Recline (degrees) ");
+                System.out.println("[4] Seat Pitch (cm) ");
+                System.out.println("[5] Seat Maximum Recline (degrees) ");
             }
             if (bus.getbustype().equals("Sleeper")) {
-                System.out.println("[6] Berth Length (cm) ");
-                System.out.println("[7] Berth Width (cm) ");
+                System.out.println("[4] Berth Length (cm) ");
+                System.out.println("[5] Berth Width (cm) ");
             }
-            System.out.println("[8] Exit Search Menu ");
+
+            System.out.println("[0] Exit Search Menu ");
             System.out.println("Input choice: ");
 
             choice = Integer.parseInt(input.nextLine());
             search();
             switch (choice) {
-                case 1: 
-                    sql = "SELECT * FROM operators WHERE opstat = 'Active'";
-                    PreparedStatement a = connect.prepareStatement(sql);
-                    ResultSet activeOperators = a.executeQuery();
-                    System.out.println("Active Operators:");
-                    System.out.printf("%-10s | %-40s | %-20s | %s-10", "opno", "operator name", "phone", "status\n");
-
-                    ArrayList<Operators> operators = new ArrayList<Operators>();
-                    String opno;
-                    validity = false;
-                    do {
-                        while (activeOperators.next()) {
-                            opno = activeOperators.getString("opno");
-                            String opname = activeOperators.getString("opname");
-                            String phone = activeOperators.getString("phone");
-                            String opstat = activeOperators.getString("opstat");
-
-                            operators.add(new Operators(opno,opname,phone,opstat));
-
-                            System.out.printf("%-10s | %-40s | %-20s | %s-10\n", opno, opname, phone, opstat);
-                        }
-
-                        System.out.println("Input the Operator Number of an Active Operator");
-                        // Reminder to self: Add self-checking if the opno is valid
-                        opno = input.nextLine();
-                        for (Operators op : operators) {
-                            if (opno.equals(op.getOpno())) {
-                                validity = true;
-                                break;
-                            }
-                        }
-                        System.out.println("Invalid input, please try again.");
-                    } while (validity == false);
-                    
-                    sql = ("UPDATE buses SET opno = ? WHERE plateno = ?;");
+                case 1:
+                    // Updates the category,
+                    // Prompts the user to input alternate table data.
+                    // Deletes previous category data.
 
                     break;
                 case 2: 
@@ -558,7 +392,7 @@ public class BusesRecord {
                     break;
                 case 5: 
                     break;
-                case 6:
+                case 0:
                     goback = true;
                     break;
 

@@ -20,4 +20,13 @@ public class Operators {
 	public String getOpstat() throws NullPointerException {
 		return opstat;
 	}
+
+	public static void displayInfoHeader() {
+		System.out.printf("%-10s | %-40s | %-20s | %s-10", "opno", "operator name", "phone", "status\n");
+	}
+
+	public void displayInfo() {
+		System.out.printf("%-10s | %-40s | %-20s | %s-10\n", opno, opname, phone, opstat);
+	}
+
 }

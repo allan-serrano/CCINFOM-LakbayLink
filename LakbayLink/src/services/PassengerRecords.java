@@ -1,15 +1,18 @@
 package services;
 import models.Passengers;
-import database.DBConnection;
+import dao.PassengersDAO;
+
 import java.util.*;
 import java.sql.*;
 
 public class PassengerRecords {
 	private static Scanner scan = new Scanner(System.in);
-	private static Connection connection = null;
 	
 	public static void recordsMenu() throws SQLException{
 		while(true) {
+			// set connections related to the module
+			PassengersDAO.setConnection();
+			
 			System.out.println("\n========Passenger Records========"
 							+ "\n\n[1] Registration"
 							+ "\n[2] Update"
@@ -92,48 +95,7 @@ public class PassengerRecords {
 		System.out.println();
 	}
 	
-	public static ArrayList<Passengers> getMatches(String input, int choice) throws SQLException {
-		PreparedStatement statement;
-		
-		switch (choice) {
-		    case 1:
-		        statement = connection.prepareStatement(
-		                "SELECT passno, fullname, phone, email FROM passengers WHERE passno = ?");
-		        statement.setInt(1, Integer.parseInt(input.trim()));
-		        break;
-		    case 2:
-		        statement = connection.prepareStatement(
-		                "SELECT passno, fullname, phone, email FROM passengers WHERE fullname LIKE ?");
-		        statement.setString(1, "%" + input + "%");
-		        break;
-		    default:
-		        statement = connection.prepareStatement(
-		                "SELECT passno, fullname, phone, email FROM passengers WHERE phone LIKE ?");
-		        statement.setString(1, "%" + input + "%");
-		        break;
-		}
-		
-		ResultSet results = statement.executeQuery();
-		
-		// convert data to objects
-		// we do this to prevent data leakage from not closing statements
-		ArrayList<Passengers> passengers = new ArrayList<Passengers>();
-		while (results.next()) {
-			String id = results.getString("passno");
-			String name = results.getString("fullname");
-			String phone = results.getString("phone");
-			String email = results.getString("email");
-			
-			passengers.add(new Passengers(id, name, phone, email));
-		}
-		
-		return passengers;
-	}
-	
-	public static void registration() throws SQLException{
-		
-			connection = DBConnection.getConnection();
-			
+	public static void registration() throws SQLException{		
 			System.out.println("\n========REGISTRATION========\n");
 			
 			// get name
@@ -173,48 +135,14 @@ public class PassengerRecords {
 				}
 			}
 			
-			
-			// get total passengers
-			PreparedStatement statement = connection.prepareStatement(
-	                "SELECT count(*) AS total FROM passengers;");
-			
-			int total = 0;
-
-			try (ResultSet result = statement.executeQuery()) {
-			    if (result.next()) {
-			        total = result.getInt("total");
-			    }
-			}
-			
-			if(total > 0) total++;
-			
-			String id = "PAX" + String.format("%05d", total);
-			
-			if(email != null) {
-				statement = connection.prepareStatement(
-					"INSERT INTO passengers (passno, fullname, phone, email) VALUES (?, ?, ?, ?)");
-				statement.setString(1, id);
-				statement.setString(2, name);
-				statement.setString(3, phone);
-				statement.setString(4, email);
-			}
-			else {
-				statement = connection.prepareStatement(
-						"INSERT INTO passengers (passno, fullname, phone) VALUES (?, ?, ?)");
-					statement.setString(1, id);
-					statement.setString(2, name);
-					statement.setString(3, phone);
-			}
-			
-			int inserted = statement.executeUpdate();
-			statement.close();
+			String id = PassengersDAO.generateID();
+			int inserted = PassengersDAO.insert(name, id, phone, email);
 			
 			if(inserted > 0) System.out.println("Successfully Registered!");
 	}
 	
+	// TODO: cover case where there is a number format exception for choosing match.
 	public static Passengers search() throws SQLException, NullPointerException{
-		connection = DBConnection.getConnection();
-			
 		System.out.println("\n========SEARCH========");
 		System.out.println("\nSearch By:");
 		System.out.println("[1] - Passenger Number"
@@ -239,7 +167,7 @@ public class PassengerRecords {
 			
 		// get passno/name/phone no.
 		System.out.print("Input: ");
-		ArrayList<Passengers> passengers = getMatches(scan.nextLine(), choice);
+		ArrayList<Passengers> passengers = PassengersDAO.getMatches(scan.nextLine(), choice);
 			
 		// print matches
 		int ctr = 1;
@@ -260,8 +188,6 @@ public class PassengerRecords {
 	}
 	
 	public static void update() throws SQLException, NullPointerException{
-		connection = DBConnection.getConnection();
-			
 		System.out.println("\n========UPDATE========");
 		
 		Passengers passenger = null;
@@ -298,7 +224,7 @@ public class PassengerRecords {
 				
 			// TODO: UPDATE THIS ERROR HANDLING
 			} catch(SQLException e) {
-				e.printStackTrace();
+				throw e;
 			}
 		}
 		
@@ -329,38 +255,26 @@ public class PassengerRecords {
 		
 		displayPassenger(passenger);
 		String new_input = null;
-		PreparedStatement statement = null;
 		
 		switch(choice) {
 			case 1: 
-				System.out.print("New Name: ");
+				System.out.print("Last Name: ");
 				new_input = scan.nextLine();
 				
-				statement = connection.prepareStatement(
-		                "UPDATE passengers SET fullname = ? WHERE passno = ?;");
+				System.out.print("First Name: ");
+				new_input = scan.nextLine() + " " + new_input;
 				break;
 			case 2:
 				System.out.print("New Phone: ");
 				new_input = scan.nextLine();
-				
-				statement = connection.prepareStatement(
-		                "UPDATE passengers SET phone = ? WHERE passno = ?;");
 				break;
 			case 3:
 				System.out.print("New Email: ");
 				new_input = scan.nextLine();
-				
-				statement = connection.prepareStatement(
-		                "UPDATE passengers SET email = ? WHERE passno = ?;");
 				break;
 		}
 		
-		statement.setString(1, new_input);
-		statement.setString(2, passenger.getPassno());
-		
-		statement.executeUpdate();
-		
+		PassengersDAO.updatePassenger(new_input, passenger.getPassno(), choice);
 		System.out.println("Successfully edited!");
-		statement.close();
 	}
 }

@@ -18,7 +18,7 @@ public class PassengersDAO {
 	
 	public static int getCount() throws SQLException{
 		PreparedStatement statement = connection.prepareStatement(
-                "SELECT count(*) AS total FROM passengers;");
+                "SELECT count(DISTINCT passno) AS total FROM passengers");
 		
 		int total = 0;
 
@@ -88,6 +88,32 @@ public class PassengersDAO {
 		
 		statement.executeUpdate();
 		statement.close();
+	}
+	
+	public static void deletion(String id) throws SQLException{
+		PreparedStatement statement;
+		statement = connection.prepareStatement(
+                "SELECT count(b.bookno) AS booking_count FROM passengers p JOIN bookings b" +
+				" ON p.passno = b.passno WHERE p.passno = ?");
+		statement.setString(1, id);
+		
+		ResultSet result = statement.executeQuery();
+		int totalBookings = 0;
+		
+		while (result.next()) {
+			totalBookings = result.getInt("booking_count");
+		}
+		
+		if (totalBookings > 0) 
+			{
+				statement.close();
+				throw new SQLException("[!] Passenger has bookings, record cannot be deleted.");
+			}
+		
+		statement = connection.prepareStatement("DELETE FROM passengers WHERE passno = ?");
+		statement.setString(1, id);
+		
+		statement.executeUpdate();
 	}
 	
 	public static ArrayList<Passengers> getMatches(String input, int choice) throws SQLException {

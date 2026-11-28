@@ -13,11 +13,11 @@ public class Main {
 		while(true) {
 			// get username
 			System.out.print("Username: ");
-			String username = scan.nextLine();
+			String username = scan.nextLine().trim();
 							
 			// get password
 			System.out.print("Password: ");
-			String password = scan.nextLine();
+			String password = scan.nextLine().trim();
 			
 			try {
 				DBConnection.setUser(username, password);
@@ -67,7 +67,9 @@ public class Main {
 					}
 					
 					// feel free to change this to show ur part's menu
-					PassengerRecords.recordsMenu();		
+					PassengerRecords.recordsMenu();
+					
+					DBConnection.closeConnection();
 					break;
 				// TODO: DISCUSS WHAT TO DO WITH CONVENTIONAL EXCEPTIONS
 				} catch (IOException e) {
@@ -79,20 +81,28 @@ public class Main {
 				// error code: 1044 is for denied access to database
 				// error code: 1143 is for insufficient permissions (command denied)
 			    int errorCode = e.getErrorCode();
+			    
+			    boolean endProgram = false;
 
 			    switch (errorCode) {
 				    case 1045:
-				        System.out.println("\nInvalid username or password! Try again!\n");
+				        System.out.println("\n[!] Invalid username or password! Try again!\n");
 				        continue; // retry login
 				    case 1044:
 				    case 1142:
 				    case 1143:
-				        System.out.println("\nYou do not have permission to access this resource.");
+				        System.out.println("\n[!] You do not have permission to access this resource.");
 				        break;
 				    default:
-				        System.out.println("\nSQL Error (" + errorCode + "): " + e.getMessage());
+				        System.out.println("\n" + e.getMessage());
 				        e.printStackTrace();
+				        endProgram = true;
 				        break;
+			    }
+			    
+			    if (endProgram) { 
+			    	scan.close();
+			    	break;
 			    }
 			}
 		}

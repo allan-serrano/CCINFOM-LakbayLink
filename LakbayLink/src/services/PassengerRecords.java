@@ -17,7 +17,8 @@ public class PassengerRecords {
 							+ "\n\n[1] Registration"
 							+ "\n[2] Update"
 							+ "\n[3] Search"
-							+ "\n[4] Go Back");
+							+ "\n[4] Delete"
+							+ "\n[5] Go Back");
 			
 			int choice = 0;
 			
@@ -28,26 +29,33 @@ public class PassengerRecords {
 					String input = scan.nextLine();
 					choice = Integer.parseInt(input);
 								
-					if (choice <= 0 || choice > 4) throw new IllegalArgumentException("Invalid input! Please try again.");
+					if (choice <= 0 || choice > 4) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
 						break;
 				} catch(IllegalArgumentException e) {
 						System.out.println(e.getMessage());
 				}
 			}
 			
-			switch(choice) {
-				case 1:
-					registration();
-					break;
-				case 2:
-					update();
-					break;
-				case 3:
-					search();
-					break;
+			try {
+				switch(choice) {
+					case 1:
+						registration();
+						break;
+					case 2:
+						update();
+						break;
+					case 3:
+						search();
+						break;
+					case 4:
+						delete();
+						break;
+				}
+			} catch (NullPointerException e) {
+				System.out.println("\n" + e.getMessage());
 			}
 			
-			if(choice != 4) {
+			if(choice != 5) {
 				System.out.print("\nReturn to Passenger Records?[Y/N]: ");
 				String goback;
 				boolean quit = false;
@@ -62,7 +70,7 @@ public class PassengerRecords {
 								quit = true;
 								break;
 							default:
-								throw new IllegalArgumentException("Invalid input! Please try again: ");
+								throw new IllegalArgumentException("[!] Invalid input! Please try again: ");
 						}
 						
 						break;
@@ -126,7 +134,7 @@ public class PassengerRecords {
 						case "N":
 							break;
 						default:
-							throw new IllegalArgumentException("\nInvalid input! Please try again.");
+							throw new IllegalArgumentException("\n[!] Invalid input! Please try again.");
 					}
 					
 					break;
@@ -138,7 +146,7 @@ public class PassengerRecords {
 			String id = PassengersDAO.generateID();
 			int inserted = PassengersDAO.insert(name, id, phone, email);
 			
-			if(inserted > 0) System.out.println("Successfully Registered!");
+			if(inserted > 0) System.out.println("\nSuccessfully Registered!");
 	}
 	
 	// TODO: cover case where there is a number format exception for choosing match.
@@ -158,7 +166,7 @@ public class PassengerRecords {
 				String input = scan.nextLine();
 				choice = Integer.parseInt(input);
 					
-				if (choice <= 0 || choice > 3) throw new IllegalArgumentException("Invalid input! Please try again.");
+				if (choice <= 0 || choice > 3) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
 				break;
 			} catch(IllegalArgumentException e) {
 				System.out.println(e.getMessage());
@@ -171,6 +179,8 @@ public class PassengerRecords {
 			
 		// print matches
 		int ctr = 1;
+		
+		System.out.println("\n========MATCHES========\n");
 		System.out.println("[0] NO MATCH");
 		for (Passengers passenger : passengers) {
 				
@@ -183,7 +193,7 @@ public class PassengerRecords {
 		int index = Integer.parseInt(scan.nextLine());
 		
 		// TODO: ADD CASE FOR WHEN THERE IS NO MATCH
-		if(index == 0) throw new NullPointerException("No Passenger was Found.");
+		if(index == 0) throw new NullPointerException("[!] No matching record was Found.");
 		return passengers.get(index - 1);
 	}
 	
@@ -218,7 +228,7 @@ public class PassengerRecords {
 				            break searchLoop;
 
 				        default:
-				            System.out.println("Invalid input! Please try again.");
+				            System.out.println("[!] Invalid input! Please try again.");
 				    }
 				}
 				
@@ -228,7 +238,7 @@ public class PassengerRecords {
 			}
 		}
 		
-		if (passenger == null) throw new NullPointerException("No Passenger was Found.");
+		if (passenger == null) throw new NullPointerException("[!] No matching record was found.");
 		
 		
 		displayPassenger(passenger);
@@ -246,7 +256,7 @@ public class PassengerRecords {
 				String input = scan.nextLine();
 				choice = Integer.parseInt(input);
 							
-				if (choice <= 0 || choice > 3) throw new IllegalArgumentException("Invalid input! Please try again.");
+				if (choice <= 0 || choice > 3) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
 				break;
 			} catch(IllegalArgumentException e) {
 				System.out.println(e.getMessage());
@@ -275,6 +285,80 @@ public class PassengerRecords {
 		}
 		
 		PassengersDAO.updatePassenger(new_input, passenger.getPassno(), choice);
-		System.out.println("Successfully edited!");
+		System.out.println("\nSuccessfully edited!");
+	}
+	
+	public static void delete() throws SQLException, NullPointerException {
+		System.out.println("\n========DELETE========");
+		
+		Passengers passenger = null;
+		
+		// if no passenger was found, ask the user for another input
+		// or give the option to leave.
+		searchLoop:
+		while(true) {
+			try {
+				passenger = search();
+				break;
+			} catch(NullPointerException NP) {
+				System.out.println(NP.getMessage() + " Try again? [Y/N]");
+				
+				boolean validChoice = false;
+
+				while (!validChoice) {
+					System.out.print("Choice: ");
+				    String choice = scan.nextLine().toUpperCase();
+
+				    switch(choice) {
+				        case "Y":
+				            validChoice = true;
+				            break;
+
+				        case "N":
+				            validChoice = true;
+				            break searchLoop;
+
+				        default:
+				            System.out.println("[!] Invalid input! Please try again.");
+				    }
+				}
+				
+			// TODO: UPDATE THIS ERROR HANDLING
+			} catch(SQLException e) {
+				throw e;
+			}
+		}
+			
+		if (passenger == null) throw new NullPointerException("[!] No matching record was found.");
+		
+		System.out.println("");
+		displayPassenger(passenger);
+			
+		choiceLoop:
+		while(true) {
+			try {
+				System.out.print("Are you sure you want to delete this record? [Y/N]: ");
+				String choice = scan.nextLine().toUpperCase();
+
+				switch(choice) {
+					case "Y":
+						PassengersDAO.deletion(passenger.getPassno());
+						System.out.println("\nSuccessfully deleted!");
+						break;
+
+					case "N":
+				        break choiceLoop;
+
+					default:
+						throw new IllegalArgumentException("[!] Invalid input! Please try again.");
+				 }
+				break;
+			} catch(IllegalArgumentException e) {
+				System.out.println("\n" + e.getMessage() + "\n");
+			} catch(SQLException e) {
+				System.out.println("\n" + e.getMessage());
+				break;
+			}
+		}
 	}
 }

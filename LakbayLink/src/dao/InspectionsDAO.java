@@ -95,16 +95,19 @@ public class InspectionsDAO {
 
 	public static ArrayList<Inspections> getmatches(
 		String input,
-		int choice
+		int choice,
+		String input2
 	) throws SQLException {
 		PreparedStatement statement = null;
 
 		// Determine the matching condition
 		// 1: Search via checkno
 		// 2: Search via plateno
-		// 3: Search via checkdt
-		// 4: Search via checker
-		// 5: Search via result
+		// 3: Search via checker
+		// 4: Search via result
+		// 5: Search via checkdate BETWEEN
+		// 6: Search via checkdate ON OR BEFORE
+		// 7: Search via checkdate ON OR AFTER
 		switch (choice) {
 			case 1:
 				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkno = ?"); 
@@ -117,20 +120,31 @@ public class InspectionsDAO {
 				break;
 
 			case 3:
-				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkdt = ?"); 
-				statement.setTimestamp(1,Timestamp.valueOf(input));
-				break;
-
-			case 4:
 				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checker LIKE ?"); 
 				statement.setString(1,"%" + input + "%");
 				break;
-			case 5:
+			case 4:
 				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE result = ?"); 
-				switch(Integer.parseInt(input)) { // 0: Fail, 1: Pass
-					case 0: statement.setString(1, "Fail"); break;
-					case 1: statement.setString(1, "Pass"); break;
+				switch(Integer.parseInt(input)) { // 1: Fail, 2: Pass
+					case 1: statement.setString(1, "Fail"); break;
+					case 2: statement.setString(1, "Pass"); break;
 				}
+				break;
+			case 5:
+				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkdt >= ? AND checkdt <= ?"); 
+				statement.setTimestamp(1,Timestamp.valueOf(input));
+				statement.setTimestamp(2,Timestamp.valueOf(input2));
+				break;
+
+			case 6:
+				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkdt <= ?"); 
+				statement.setTimestamp(1,Timestamp.valueOf(input));
+				break;
+
+			case 7:
+				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkdt >= ?"); 
+				statement.setTimestamp(1,Timestamp.valueOf(input));
+				break;
 		}
 		ResultSet results = statement.executeQuery();
 		ArrayList<Inspections> sleeperChecks = new ArrayList<Inspections>();
@@ -194,7 +208,7 @@ public class InspectionsDAO {
 		return result;
 	}
 
-	public static int update(String checkno) throws SQLException {
+	public static int delete(String checkno) throws SQLException {
 		PreparedStatement statement = null;
 		// Delete
 		statement = connection.prepareStatement("DELETE FROM sleeperchecks WHERE checkno = ?;");

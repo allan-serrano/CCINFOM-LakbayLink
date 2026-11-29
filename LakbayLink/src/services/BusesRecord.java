@@ -430,6 +430,7 @@ public class BusesRecord {
                     // Also simple
                     break;
                 case 5: 
+                    // also also simple
                     break;
                 case 0:
                     goback = true;
@@ -452,6 +453,10 @@ public class BusesRecord {
         if (bus == null) {
             return;
         }
+
+        // TODO: add deletion checks
+        // if trips were sent
+        // if sleeper, if inspected
         
         while (true) {
             Buses.displayInfoHeader();

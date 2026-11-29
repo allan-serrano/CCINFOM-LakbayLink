@@ -114,7 +114,7 @@ public class PassengersDAO {
 		statement.executeUpdate();
 	}
 	
-	public static ArrayList<Passengers> retrieveReport1(LocalDate start, LocalDate end) throws SQLException {
+	public static ArrayList<Passengers> retrieveReport1(LocalDate start, LocalDate end, int minimum) throws SQLException {
 		PreparedStatement statement;
 		statement = connection.prepareStatement(
 		        "SELECT   p.passno, p.fullname, COUNT(t.tripno) AS book_count "
@@ -139,7 +139,7 @@ public class PassengersDAO {
 			String fullname = results.getString("fullname");
 			int bookingcount = results.getInt("book_count");
 			
-			passengers.add(new Passengers(passno, fullname, bookingcount));
+			if (bookingcount >= minimum) passengers.add(new Passengers(passno, fullname, bookingcount));
 		}
 		
 		return passengers;
@@ -167,10 +167,10 @@ public class PassengersDAO {
 		        break;
 		    default:
 		        statement = connection.prepareStatement(
-		                "SELECT passno, fullname, phone, email "
-		               +"FROM passengers "
-		               +"WHERE phone LIKE ? "
-		               +"ORDER BY fullname, passno");
+		                "SELECT 	passno, fullname, phone, email "
+		               +"FROM 		passengers "
+		               +"WHERE 		phone LIKE ? "
+		               +"ORDER BY 	fullname, passno");
 		        statement.setString(1, "%" + input + "%");
 		        break;
 		}

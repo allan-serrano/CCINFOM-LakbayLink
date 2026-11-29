@@ -17,7 +17,7 @@ public class Main {
 							
 			// get password
 			System.out.print("Password: ");
-			String password = scan.nextLine().trim();
+			String password = scan.nextLine();
 			
 			try {
 				DBConnection.setUser(username, password);

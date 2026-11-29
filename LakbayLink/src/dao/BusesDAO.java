@@ -7,7 +7,6 @@ import java.sql.Connection;
 import java.util.ArrayList;
 
 import database.DBConnection;
-import models.Operators;
 import models.Buses;
 
 public class BusesDAO {
@@ -19,7 +18,7 @@ public class BusesDAO {
 	
 	public static int getCount() throws SQLException{
 		PreparedStatement statement = connection.prepareStatement(
-                "SELECT count(*) AS total FROM operators;");
+                "SELECT count(*) AS total FROM buses;");
 		
 		int total = 0;
 
@@ -213,7 +212,7 @@ public class BusesDAO {
 		return result;
 	}
 
-	public static int delete(String input, String plateno, int choice) throws SQLException {
+	public static int delete(String plateno, int choice) throws SQLException {
 		PreparedStatement statement = null;
 
 		// Choice determines whether we

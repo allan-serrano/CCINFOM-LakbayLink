@@ -28,7 +28,7 @@ public class Inspections {
 	public String getNotes() {return notes;}
 
 	public static String convertTimeToString(LocalDateTime currTime) {
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss a");
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		String dateString = currTime.format(formatter);
 		return dateString;
 	}

@@ -1,5 +1,4 @@
 package services;
-import database.DBConnection;
 import models.*;
 import dao.*;
 
@@ -8,13 +7,14 @@ import java.sql.*;
 
 public class BusesRecord {
     private static Scanner input = new Scanner(System.in);
-    private static Connection connect = null;
 
     public BusesRecord() {
 
     }
 
     public static void busRecord() throws SQLException {
+        BusesDAO.setConnection();
+        OperatorsDAO.setConnection();
         boolean run = true;
         while (run) {
             System.out.println("Enter Choice: ");
@@ -22,6 +22,7 @@ public class BusesRecord {
             System.out.println("[2] Search Records");
             System.out.println("[3] Update Record");
             System.out.println("[4] Delete Record");
+            System.out.println("[5] Fleet Assignment Summary");
             System.out.println("[0] Return");
             int choice = Integer.parseInt(input.nextLine());
 
@@ -50,7 +51,98 @@ public class BusesRecord {
     }
 
     
-    
+    public static String getOperator() throws SQLException {
+        ArrayList<Operators> operators = OperatorsDAO.getActiveOperators();
+        boolean validity = false;
+        String opno;
+        String selection;
+        int operatorSelect;
+        do {
+            System.out.println("Active Operators:");
+            System.out.printf("[SEL] ");
+            Operators.displayInfoHeader();
+            for (int i = 0;i<operators.size();i++) {
+                System.out.printf("[%3d] ",i+1);
+                operators.get(i).displayInfo();
+            }
+            System.out.printf("[%3d] Cancel\n",0);
+            System.out.println("Input [] of the chosen active operator: ");
+            operatorSelect = Integer.parseInt(input.nextLine());
+                if (operatorSelect <= 0) {
+                    opno = null;
+                }
+                else opno = operators.get(operatorSelect-1).getOpno();
+                // if we have a bus, continue
+                if (opno != null) {
+                    validity = true;
+                }
+                else {
+                    System.out.println("No buses selected");
+                    while (true) {
+                        System.out.print("Try Again? (Y/N): ");
+                        selection = input.nextLine().toUpperCase();
+                        if (selection.equals("Y")) {
+                            break;
+                        }
+                        else if (selection.equals("N"))
+                            return null;
+                        else System.out.println("Invalid input! Please try again.");
+                    }
+                }
+            if (!validity)System.out.println("Invalid input, please try again.");
+        } while (validity == false);
+        return opno;
+    }
+
+    public static Buses getBuses() throws SQLException{
+        String select;
+        int busSelect;
+        boolean validity = false;
+
+        Buses bus = null;
+
+        // get Bus
+        do {
+            ArrayList<Buses> busList = search();
+            if (busList.size() == 0) {
+                System.out.println("No buses found!");
+                return null;
+            }
+            else {
+                Buses.displayInfoHeader();
+                for (int i = 0;i<busList.size();i++) {
+                    System.out.printf("[%3d] ",i+1);
+                    busList.get(i).displayBusInfo();
+                }
+                System.out.printf("[%3d] Cancel\n",0);
+
+                busSelect = Integer.parseInt(input.nextLine());
+                if (busSelect <= 0) {
+                    bus = null;
+                }
+
+                else bus = busList.get(busSelect-1);
+                // if we have a bus, continue
+                if (bus != null) {
+                    validity = true;
+                }
+                else {
+                    System.out.println("No buses selected");
+                    while (true) {
+                        System.out.print("Try Again? (Y/N): ");
+                        select = input.nextLine().toUpperCase();
+                        if (select.equals("Y")) {
+                            break;
+                        }
+                        else if (select.equals("N"))
+                            return null;
+                        else System.out.println("Invalid input! Please try again.");
+                    }
+                }
+            }
+        } while (validity == false);
+        return bus;
+    }
 
     // register func
         // Staff select an existing "Active" operator, 
@@ -58,30 +150,15 @@ public class BusesRecord {
         // supply the registration plate and operator-scoped fleet number, 
         // and enter capacity and the measurements appropriate to "Seated" or "Sleeper".
 
-    private static void register() throws SQLException {
-        connect = DBConnection.getConnection();
+    public static void register() throws SQLException {
         boolean validity;
 
-        Operators.displayInfoHeader();
-
-        ArrayList<Operators> operators = OperatorsDAO.getActiveOperators();
-        validity = false;
-        String opno;
-        do {
-            System.out.println("Active Operators:");
-            for (int i = 0;i<operators.size();i++) {
-                operators.get(i).displayInfo();
-            }
-            System.out.println("Input the Operator Number of an Active Operator");
-            opno = input.nextLine();
-            for (int i = 0;i<operators.size();i++) {
-                if (opno.equals(operators.get(i).getOpno())) {
-                    validity = true;
-                    break;
-                }
-            }
-            if (!validity)System.out.println("Invalid input, please try again.");
-        } while (validity == false);
+        
+        // gets a list of active operators
+        String opno = getOperator();
+        if (opno == null) {
+            return;
+        }
         
 
         // TODO: Error handle duplicate plateno
@@ -91,6 +168,7 @@ public class BusesRecord {
         // TODO: Ensure that fleet number is not duplicated in the same operator
         System.out.println("Input Fleet Number: ");
         String fleetno = input.nextLine();
+        fleetno = String.format("FL-%03d", Integer.parseInt(fleetno.trim()));
 
         int bustype = 1;
         boolean run = true;
@@ -110,22 +188,22 @@ public class BusesRecord {
         // Alternate tables
         double info1 = 0.0, info2 = 0.0;
         if (bustype == 1) {
-            System.out.println("Input Seat Pitch (cm): ");
+            System.out.print("Input Seat Pitch (cm): ");
             info1 = Double.parseDouble(input.nextLine());
 
-            System.out.println("Input Maximum recline angle (degrees): ");
+            System.out.print("Input Maximum recline angle (degrees): ");
             info2 = Double.parseDouble(input.nextLine());
         }
 
         if (bustype == 2) {
-            System.out.println("Input Berth Length (cm): ");
+            System.out.print("Input Berth Length (cm): ");
             info1 = Double.parseDouble(input.nextLine());
 
-            System.out.println("Input Berth Width (degrees): ");
+            System.out.print("Input Berth Width (degrees): ");
             info2 = Double.parseDouble(input.nextLine());
         }
 
-        System.out.println("Input capacity: ");
+        System.out.print("Input capacity: ");
         int capacity = Integer.parseInt(input.nextLine());
 
         int busstat = 1;
@@ -184,7 +262,7 @@ public class BusesRecord {
         // Search via category,
         // Search via availability status
 
-    private static ArrayList<Buses> search() throws SQLException {
+    public static ArrayList<Buses> search() throws SQLException {
         ArrayList<Buses> buses = new ArrayList<Buses>();
         boolean validity = false;
         boolean goback = false;
@@ -206,38 +284,22 @@ public class BusesRecord {
             int choice = Integer.parseInt(input.nextLine());
             switch (choice) {
                 case 1: 
+                    System.out.print("Search Plate Number: ");
                     String plateno = input.nextLine();
                     buses = BusesDAO.getmatches(plateno, choice);
                     break;
 
                 case 2:
-
-                    String opno = input.nextLine();
-                    ArrayList<Operators> operators = OperatorsDAO.getActiveOperators();
-                    
-                    validity = false;
-                    do {
-                        Operators.displayInfoHeader();
-                        for (int i = 0;i<operators.size();i++) {
-                            operators.get(i).displayInfo();
-                        }
-
-                        System.out.println("Input the Operator Number of an Active Operator");
-                        // Reminder to self: Add self-checking if the opno is valid
-                        opno = input.nextLine();
-                        for (int i = 0;i<operators.size();i++) {
-                            if (opno.equals(operators.get(i).getOpno())) {
-                                validity = true;
-                                break;
-                            }
-                        }
-                        if (!validity) System.out.println("Invalid input, please try again.");
-                    } while (validity == false);
-                    buses = BusesDAO.getmatches(opno, choice);
+                    String opno = getOperator();
+                    if (opno != null) {
+                        buses = BusesDAO.getmatches(opno, choice);
+                    }
                     break;
 
                 case 3: 
+                    System.out.print("Search Fleet Number: ");
                     String fleetno = input.nextLine();
+                    fleetno = String.format("FL-%03d", Integer.parseInt(fleetno.trim()));
                     buses = BusesDAO.getmatches(fleetno, choice);
             
                     break;
@@ -248,6 +310,7 @@ public class BusesRecord {
                         System.out.println("[1] Seated ");
                         System.out.println("[2] Sleeper ");
                         System.out.println("[0] Return ");
+                        System.out.print("Select option: ");
                         String option = (input.nextLine());
                         switch (Integer.parseInt(option)) {
                             case 1: case 2:
@@ -276,6 +339,7 @@ public class BusesRecord {
                         System.out.println("[2] Maintenance ");
                         System.out.println("[3] Retired ");
                         System.out.println("[0] Return ");
+                        System.out.print("Select option: ");
                         String option = input.nextLine();
                         switch (Integer.parseInt(option)) {
                             case 1: case 2: case 3:
@@ -310,51 +374,16 @@ public class BusesRecord {
     }
 
     // update func
-    private static void update() throws SQLException {
+    public static void update() throws SQLException {
         boolean validity = false;
         boolean goback = false;
         String select;
-
-        Buses bus = null;
         int choice;
-        do {
-            ArrayList<Buses> busList = search();
-            if (busList.size() == 0) {
-                System.out.println("No buses found!");
-                return;
-            }
-            else {
-                Buses.displayInfoHeader();
-                for (int i = 0;i<busList.size();i++) {
-                    busList.get(i).displayBusInfo();
-                }
-                System.out.println("Input the plateno of the bus you want to edit:");
-                select = input.nextLine();
-                for (int i = 0;i<busList.size();i++) {
-                    if (select.equals(busList.get(i).getPlateno())) {
-                        bus = busList.get(i);
-                        break;
-                    }
-                }
-                // if we have a bus, continue
-                if (bus != null) {
-                    validity = true;
-                }
-                else {
-                    System.out.println("No buses found");
-                    while (true) {
-                        System.out.print("Try Again (Y/N): ");
-                        select = input.nextLine().toUpperCase();
-                        if (select.equals("Y")) {
-                            return;
-                        }
-                        else if (select.equals("N"))
-                                break;
-                        else System.out.println("Invalid input! Please try again.");
-                    }
-                }
-            }
-        } while (validity == false);
+
+        Buses bus = getBuses();
+        if (bus == null) {
+            return;
+        }
         
         while (true) {
             if (goback) {
@@ -416,51 +445,13 @@ public class BusesRecord {
     }
     
     // delete func
-    private static void delete() throws SQLException {
-        boolean validity = false;
+    public static void delete() throws SQLException {
         String select;
-        int busSelect;
 
-        Buses bus = null;
-
-        // get Bus to delete
-        do {
-            ArrayList<Buses> busList = search();
-            if (busList.size() == 0) {
-                System.out.println("No buses found!");
-                return;
-            }
-            else {
-                Buses.displayInfoHeader();
-                for (int i = 0;i<busList.size();i++) {
-                    System.out.printf("[%02d]",i+1);
-                    busList.get(i).displayBusInfo();
-                }
-                System.out.printf("[%02d] Cancel",0);
-                busSelect = Integer.parseInt(input.nextLine());
-                if (busSelect <= 0) {
-                    bus = null;
-                }
-                else bus = busList.get(busSelect-1);
-                // if we have a bus, continue
-                if (bus != null) {
-                    validity = true;
-                }
-                else {
-                    System.out.println("No buses selected");
-                    while (true) {
-                        System.out.print("Try Again? (Y/N): ");
-                        select = input.nextLine().toUpperCase();
-                        if (select.equals("Y")) {
-                            break;
-                        }
-                        else if (select.equals("N"))
-                            return;
-                        else System.out.println("Invalid input! Please try again.");
-                    }
-                }
-            }
-        } while (validity == false);
+        Buses bus = getBuses();
+        if (bus == null) {
+            return;
+        }
         
         while (true) {
             Buses.displayInfoHeader();

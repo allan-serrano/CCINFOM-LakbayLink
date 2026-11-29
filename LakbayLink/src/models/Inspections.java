@@ -34,14 +34,14 @@ public class Inspections {
 	}
 
 	public static void displayInfoHeader() {
-		System.out.printf("%-12s | %-12s | %-10s | %s-30 | %s-4 | %s \n", "checkno", "plateno", "checkdt", "checker", "result", "notes");
+		System.out.printf("%-12s | %-12s | %-10s | %-30s | %-4s | %s \n", "checkno", "plateno", "checkdt", "checker", "result", "notes");
 	}
 	public static void previewBusInfo(String checkno, String plateno, LocalDateTime checkdt, String checker, String result, String notes) {
-		System.out.printf("%-12s | %-12s | %-10s | %s-30 | %s-4 | %s \n",checkno, plateno, checkdt, checker, result, notes);
+		System.out.printf("%-12s | %-12s | %-10s | %-30s | %-4s | %s \n",checkno, plateno, checkdt, checker, result, notes);
 	}
 
 	public void displayBusInfo() {
-		System.out.printf("%-12s | %-12s | %-10s | %s-30 | %s-4 | %s \n",checkno, plateno, checkdt, checker, result, notes);
+		System.out.printf("%-12s | %-12s | %-10s | %-30s | %-4s | %s \n",checkno, plateno, checkdt, checker, result, notes);
 	}
 
 }

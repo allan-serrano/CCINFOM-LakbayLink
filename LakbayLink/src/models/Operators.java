@@ -22,11 +22,11 @@ public class Operators {
 	}
 
 	public static void displayInfoHeader() {
-		System.out.printf("%-10s | %-40s | %-20s | %s-10", "opno", "operator name", "phone", "status\n");
+		System.out.printf("%-10s | %-40s | %-20s | %-10s\n", "opno", "operator name", "phone", "status");
 	}
 
 	public void displayInfo() {
-		System.out.printf("%-10s | %-40s | %-20s | %s-10\n", opno, opname, phone, opstat);
+		System.out.printf("%-10s | %-40s | %-20s | %-10s\n", opno, opname, phone, opstat);
 	}
 
 }

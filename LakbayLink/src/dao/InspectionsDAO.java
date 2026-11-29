@@ -109,18 +109,22 @@ public class InspectionsDAO {
 			case 1:
 				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkno = ?"); 
 				statement.setString(1,input);
+				break;
 
 			case 2:
 				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE plateno = ?"); 
 				statement.setString(1,input);
+				break;
 
 			case 3:
 				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkdt = ?"); 
 				statement.setTimestamp(1,Timestamp.valueOf(input));
+				break;
 
 			case 4:
 				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checker LIKE ?"); 
 				statement.setString(1,"%" + input + "%");
+				break;
 			case 5:
 				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE result = ?"); 
 				switch(Integer.parseInt(input)) { // 0: Fail, 1: Pass
@@ -160,11 +164,13 @@ public class InspectionsDAO {
 				statement = connection.prepareStatement("UPDATE sleepercheck SET checkdt = ? WHERE checkno = ?;"); 
 				statement.setTimestamp(1,Timestamp.valueOf(input));
 				statement.setString(2,checkno);
+				break;
 
 			case 2:
 				statement = connection.prepareStatement("UPDATE sleepercheck SET checker = ? WHERE checkno = ?;"); 
 				statement.setString(1,input);
 				statement.setString(2,checkno);
+				break;
 
 			case 3:
 				statement = connection.prepareStatement("UPDATE sleepercheck SET result = ? WHERE checkno = ?;"); 
@@ -174,11 +180,13 @@ public class InspectionsDAO {
 					case 1: statement.setString(1,"Pass");
 				}
 				statement.setString(2,checkno);
+				break;
 
 			case 4:
 				statement = connection.prepareStatement("UPDATE sleepercheck SET notes = ? WHERE checkno = ?;"); 
 				statement.setString(1,input);
 				statement.setString(2,checkno);
+				break;
 		}
 		int result = statement.executeUpdate();
 

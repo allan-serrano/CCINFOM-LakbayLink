@@ -27,7 +27,7 @@ public class Main {
 					) {
 					// create database
 					String sql = Files.readString(
-									Path.of("src", "database", "GROUP02 Project Initial DB Creation Script.sql")); // CHANGE PATH TO WHERE THE CREATION SCRIPT IS
+									Path.of("GROUP02 Project Initial DB Creation Script.sql")); // CHANGE PATH TO WHERE THE CREATION SCRIPT IS
 						
 					
 					// remove single line comments
@@ -67,7 +67,7 @@ public class Main {
 					}
 					
 					// feel free to change this to show ur part's menu
-					PassengerRecords.recordsMenu();		
+					BusesRecord.busRecord();		
 					break;
 				// TODO: DISCUSS WHAT TO DO WITH CONVENTIONAL EXCEPTIONS
 				} catch (IOException e) {

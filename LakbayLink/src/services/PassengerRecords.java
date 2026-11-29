@@ -1,12 +1,20 @@
 package services;
 import models.Passengers;
+import models.Bookings;
 import dao.PassengersDAO;
 
 import java.util.*;
 import java.sql.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class PassengerRecords {
 	private static Scanner scan = new Scanner(System.in);
+	
+	private static final String BOOKING_FORMAT = "%5s  %8s  %8s  %8s  %7s  %-19s  %10s  %12s  %-19s  %10s  %12s  %11s%n";
+	private static final String PASSENGER_FORMAT = "%5s  %8s  %-25s  %-15s  %-30s%n";
+	private static final String PASSENGER_SINGLE_FORMAT = "%8s  %-25s  %-15s  %-30s%n";
+	private static final DateTimeFormatter SQL_DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 	
 	public static void recordsMenu() throws SQLException{
 		while(true) {
@@ -18,7 +26,8 @@ public class PassengerRecords {
 							+ "\n[2] Update"
 							+ "\n[3] Search"
 							+ "\n[4] Delete"
-							+ "\n[5] Go Back");
+							+ "\n[5] Get Bookings"
+							+ "\n[6] Go Back");
 			
 			int choice = 0;
 			
@@ -29,7 +38,7 @@ public class PassengerRecords {
 					String input = scan.nextLine();
 					choice = Integer.parseInt(input);
 								
-					if (choice <= 0 || choice > 4) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
+					if (choice <= 0 || choice > 6) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
 						break;
 				} catch(IllegalArgumentException e) {
 						System.out.println(e.getMessage());
@@ -50,12 +59,17 @@ public class PassengerRecords {
 					case 4:
 						delete();
 						break;
+					case 5:
+						passenger_bookings();
+						break;
+					case 6:
+						break;
 				}
 			} catch (NullPointerException e) {
 				System.out.println("\n" + e.getMessage());
 			}
 			
-			if(choice != 5) {
+			if(choice != 6) {
 				System.out.print("\nReturn to Passenger Records?[Y/N]: ");
 				String goback;
 				boolean quit = false;
@@ -85,22 +99,81 @@ public class PassengerRecords {
 		}
 	}
 	
-	public static void displayPassenger(Passengers passenger) {
-		// check if record has a email
-		boolean hasEmail = true;
-		try {
-			passenger.getEmail();
-		} catch (Exception e) {
-			hasEmail = false;
-		}
-				
-		// display passenger record
-		System.out.print("Passno: " + passenger.getPassno()
-							+", Name: " + passenger.getFullname()
-							+", Phone: " + passenger.getPhone());
-		if (hasEmail && passenger.getEmail() == null) System.out.print(", Email: N/A");
-		else if (hasEmail) System.out.print(", Email: " + passenger.getEmail());
-		System.out.println();
+	public static void displayPassengerHeader() {
+	    System.out.printf(PASSENGER_FORMAT,
+	            "no.", "passno", "fullname", "phone", "email");
+	}
+	
+	public static void displayPassengerSingleHeader() {
+	    System.out.printf(PASSENGER_SINGLE_FORMAT,
+	            "passno", "fullname", "phone", "email");
+	}
+	
+	public static void displayPassenger(Passengers passenger, int ctr) {
+	    String email = passenger.getEmail();
+
+	    if (email == null) {
+	        email = "N/A";
+	    }
+
+	    System.out.printf(PASSENGER_FORMAT,
+	            "[" + ctr + "]",
+	            passenger.getPassno(),
+	            passenger.getFullname(),
+	            passenger.getPhone(),
+	            email);
+	}
+	
+	public static void displayPassengerSingle(Passengers passenger) {
+		String email = passenger.getEmail();
+
+	    if (email == null) {
+	        email = "N/A";
+	    }
+	    displayPassengerSingleHeader();
+		System.out.printf(PASSENGER_SINGLE_FORMAT,
+	            passenger.getPassno(),
+	            passenger.getFullname(),
+	            passenger.getPhone(),
+	            email);
+	}
+	
+	public static void displayBookingHeader() {
+	    System.out.printf(BOOKING_FORMAT,
+	            "no.", "bookno", "passno", "tripno", "seatno", "bookedat",
+	            "bookedstat", "quotfare", "paidat", "paymeth", "payref", "bookversion");
+	}
+	
+	public static void displayBooking(Bookings booking, int ctr) {	
+		// display booking record
+		String paidat;
+	    String paymeth;
+	    String payref;
+
+	    if (booking.getPayref() == null) {
+	        paidat = "N/A";
+	        paymeth = "N/A";
+	        payref = "N/A";
+	    }
+	    else {
+	        paidat = String.valueOf(booking.getPaidat().format(SQL_DATETIME));
+	        paymeth = String.valueOf(booking.getPaymeth());
+	        payref = String.valueOf(booking.getPayref());
+	    }
+
+	    System.out.printf(BOOKING_FORMAT,
+	            "[" + ctr + "]",
+	            booking.getBookno(),
+	            booking.getPassno(),
+	            booking.getTripno(),
+	            booking.getSeatno(),
+	            booking.getBookedat().format(SQL_DATETIME),
+	            booking.getBookstat(),
+	            String.format("%,.2f", booking.getQuotfare()),
+	            paidat,
+	            paymeth,
+	            payref,
+	            booking.getVersion());
 	}
 	
 	public static void registration() throws SQLException{		
@@ -181,19 +254,17 @@ public class PassengerRecords {
 		int ctr = 1;
 		
 		System.out.println("\n========MATCHES========\n");
-		System.out.println("[0] NO MATCH");
+		displayPassengerHeader();
 		for (Passengers passenger : passengers) {
-				
-			System.out.print("[" + ctr + "] ");
-			displayPassenger(passenger);
+			displayPassenger(passenger, ctr);
 			ctr++;
 		}
+		System.out.println("  [0] NO MATCH");
 		
 		System.out.print("\nEnter the index of your correct match: ");
 		int index = Integer.parseInt(scan.nextLine());
 		
-		// TODO: ADD CASE FOR WHEN THERE IS NO MATCH
-		if(index == 0) throw new NullPointerException("[!] No matching record was Found.");
+		if(index == 0) throw new NullPointerException("[!] No matching record was found.");
 		return passengers.get(index - 1);
 	}
 	
@@ -240,8 +311,8 @@ public class PassengerRecords {
 		
 		if (passenger == null) throw new NullPointerException("[!] No matching record was found.");
 		
-		
-		displayPassenger(passenger);
+		// display one record of passenger
+		displayPassengerSingle(passenger);
 		
 		System.out.println("\nEdit:");
 		System.out.println("[1] - Name"
@@ -263,7 +334,8 @@ public class PassengerRecords {
 			}
 		}
 		
-		displayPassenger(passenger);
+		// display one record of passenger
+		displayPassengerSingle(passenger);
 		String new_input = null;
 		
 		switch(choice) {
@@ -332,7 +404,9 @@ public class PassengerRecords {
 		if (passenger == null) throw new NullPointerException("[!] No matching record was found.");
 		
 		System.out.println("");
-		displayPassenger(passenger);
+		// display one record of passenger
+		displayPassengerSingle(passenger);
+		System.out.println();
 			
 		choiceLoop:
 		while(true) {
@@ -359,6 +433,66 @@ public class PassengerRecords {
 				System.out.println("\n" + e.getMessage());
 				break;
 			}
+		}
+	}
+	
+	public static void passenger_bookings() throws SQLException {
+		System.out.println("\n========Passenger Bookings========");
+		
+		Passengers passenger = null;
+		
+		// if no passenger was found, ask the user for another input
+		// or give the option to leave.
+		searchLoop:
+		while(true) {
+			try {
+				passenger = search();
+				break;
+			} catch(NullPointerException NP) {
+				System.out.println(NP.getMessage() + " Try again? [Y/N]");
+				
+				boolean validChoice = false;
+
+				while (!validChoice) {
+					System.out.print("Choice: ");
+				    String choice = scan.nextLine().toUpperCase();
+
+				    switch(choice) {
+				        case "Y":
+				            validChoice = true;
+				            break;
+
+				        case "N":
+				            validChoice = true;
+				            break searchLoop;
+
+				        default:
+				            System.out.println("[!] Invalid input! Please try again.");
+				    }
+				}
+				
+			// TODO: UPDATE THIS ERROR HANDLING
+			} catch(SQLException e) {
+				throw e;
+			}
+		}
+			
+		if (passenger == null) throw new NullPointerException("[!] No matching record was found.");
+		
+		System.out.println("");
+		
+		// display one record of passenger
+		displayPassengerSingle(passenger);
+		System.out.println();
+		
+		ArrayList<Bookings> bookings = PassengersDAO.retrieveBookings(passenger.getPassno());
+		
+		int ctr = 1;
+		
+		displayBookingHeader();
+		for(Bookings booking: bookings) {
+			displayBooking(booking, ctr);
+			ctr++;
 		}
 	}
 }

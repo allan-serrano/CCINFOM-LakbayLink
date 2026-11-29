@@ -5,9 +5,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Connection;
 import java.util.ArrayList;
+import java.time.LocalDateTime;
+import java.math.BigDecimal;
 
 import database.DBConnection;
 import models.Passengers;
+import models.Bookings;
 
 public class PassengersDAO {
 	private static Connection connection = null;
@@ -116,6 +119,37 @@ public class PassengersDAO {
 		statement.executeUpdate();
 	}
 	
+	public static ArrayList<Bookings> retrieveBookings(String id) throws SQLException{
+		PreparedStatement statement;
+		statement = connection.prepareStatement(
+                "SELECT b.* FROM passengers p LEFT JOIN bookings b" +
+				" ON p.passno = b.passno WHERE p.passno = ? ORDER BY b.bookedat DESC");
+		statement.setString(1, id);
+		
+		ResultSet results = statement.executeQuery();
+		
+		ArrayList<Bookings> bookings = new ArrayList<>();
+		
+		while(results.next()) {
+			String bookno = results.getString("bookno");
+			String passno = results.getString("passno");
+			String tripno = results.getString("tripno");
+			int seatno = results.getInt("seatno");
+			LocalDateTime bookedat = results.getObject("bookedat", LocalDateTime.class);
+			String bookstat = results.getString("bookstat");
+			BigDecimal quotfare = results.getObject("quotfare", BigDecimal.class);
+			LocalDateTime paidat = results.getObject("paidat", LocalDateTime.class);
+			String paymeth = results.getString("paymeth");
+			String payref = results.getString("payref");
+			int bookversion = results.getInt("bookversion");
+			
+			bookings.add(new Bookings(
+					bookno, passno, tripno, seatno, bookedat, bookstat, quotfare, paidat, paymeth, payref, bookversion));
+		}
+		
+		return bookings;
+	}
+	
 	public static ArrayList<Passengers> getMatches(String input, int choice) throws SQLException {
 		PreparedStatement statement;
 		
@@ -123,7 +157,7 @@ public class PassengersDAO {
 		    case 1:
 		        statement = connection.prepareStatement(
 		                "SELECT passno, fullname, phone, email FROM passengers WHERE passno = ?");
-		        statement.setInt(1, Integer.parseInt(input.trim()));
+		        statement.setString(1, "%" + input + "%");
 		        break;
 		    case 2:
 		        statement = connection.prepareStatement(

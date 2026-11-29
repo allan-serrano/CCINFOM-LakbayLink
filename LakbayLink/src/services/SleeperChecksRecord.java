@@ -222,7 +222,7 @@ public class SleeperChecksRecord {
         String notes = null;
         boolean isNotes;
         while (true) {
-            System.out.print("Try Again? (Y/N): ");
+            System.out.print("Add notes? (Y/N): ");
             select = input.nextLine().toUpperCase();
             if (select.equals("Y")) {
                 isNotes = true;
@@ -299,8 +299,6 @@ public class SleeperChecksRecord {
             System.out.println("[3] Inspector Name ");
             System.out.println("[4] Result ");
             System.out.println("[5] Inspection Date Between ");
-            System.out.println("[6] Inspection Date (On or After) ");
-            System.out.println("[7] Inspection Date (On or Before) ");
             System.out.println("[0] Exit Search Menu ");
             System.out.println("Input choice: ");
             int choice = Integer.parseInt(input.nextLine());
@@ -392,55 +390,6 @@ public class SleeperChecksRecord {
                     
                     checks = InspectionsDAO.getmatches(Inspections.convertTimeToString(checkdt), choice, Inspections.convertTimeToString(checkdt2));
                     break;
-                case 6:
-                    validity = false;
-                    checkdt = null;
-                    // earliest date
-                    while (!validity) {
-                        System.out.print("From (yyyy-mm-dd): ");
-                        String date = input.nextLine();
-                        checkdt = Inspections.getLocalDateTime(date);
-                        if (checkdt != null) {
-                            validity = true;
-                        }
-                        if (validity == false) while (true) {
-                            System.out.print("Try Again? (Y/N): ");
-                            String select = input.nextLine().toUpperCase();
-                            if (select.equals("Y")) {
-                                break;
-                            }
-                            else if (select.equals("N"))
-                                return new ArrayList<Inspections>();
-                            else System.out.println("Invalid input! Please try again.");
-                        }
-                    }
-                    checks = InspectionsDAO.getmatches(Inspections.convertTimeToString(checkdt), choice, null);
-                    break;
-                case 7:
-                    validity = false;
-                    checkdt2 = null;
-                    // Lastest date
-                    while (!validity) {
-                        System.out.print("To (yyyy-mm-dd): ");
-                        String date = input.nextLine();
-                        checkdt2 = Inspections.getLocalDateTime(date);
-                        if (checkdt2 != null) {
-                            validity = true;
-                        }
-                        if (validity == false) while (true) {
-                            System.out.print("Try Again? (Y/N): ");
-                            String select = input.nextLine().toUpperCase();
-                            if (select.equals("Y")) {
-                                break;
-                            }
-                            else if (select.equals("N"))
-                                return new ArrayList<Inspections>();
-                            else System.out.println("Invalid input! Please try again.");
-                        }
-                    }
-                    
-                    checks = InspectionsDAO.getmatches(Inspections.convertTimeToString(checkdt2), choice, null);
-                    break;
                 case 0:
                     goback = true;
                     run = false;
@@ -464,33 +413,26 @@ public class SleeperChecksRecord {
         boolean validity = false;
         boolean goback = false;
         String select;
-        int choice;
+        int choice = 0;
+        String new_input = null;
 
-        Buses bus = getBuses();
-        if (bus == null) {
+        Inspections checks = getInspection();
+        if (checks == null) {
             return;
         }
-        
-        while (true) {
+        boolean run = true;
+        while (run) {
             if (goback) {
                 goback = false;
                 break;
             }
-            Buses.displayInfoHeader();
-            bus.displayBusInfo();
+            Inspections.displayInfoHeader();
+            checks.displayBusInfo();
             System.out.println("Update: ");
-            System.out.println("[1] Category ");
-            System.out.println("[2] Capacity ");
-            System.out.println("[3] Availability Status ");
-
-            if (bus.getbustype().equals("Seated")) {
-                System.out.println("[4] Seat Pitch (cm) ");
-                System.out.println("[5] Seat Maximum Recline (degrees) ");
-            }
-            if (bus.getbustype().equals("Sleeper")) {
-                System.out.println("[4] Berth Length (cm) ");
-                System.out.println("[5] Berth Width (cm) ");
-            }
+            System.out.println("[1] Checkdate ");
+            System.out.println("[2] Inspector name ");
+            System.out.println("[3] Result ");
+            System.out.println("[4] Notes ");
 
             System.out.println("[0] Exit Search Menu ");
             System.out.println("Input choice: ");
@@ -499,23 +441,75 @@ public class SleeperChecksRecord {
             search();
             switch (choice) {
                 case 1: // Update category
-                    // check if bus has been used in trips
-                    // Updates the category,
-                    // Prompts the user to input alternate table data.
-                    // Deletes previous category data.
+                    LocalDateTime checkdt = null;
+                    while (!validity) {
+                        System.out.print("Inspection Date (yyyy-mm-dd): ");
+                        String date = input.nextLine();
+                        checkdt = Inspections.getLocalDateTime(date);
+                        if (checkdt != null) {
+                            validity = true;
+                            new_input = Inspections.convertTimeToString(checkdt);
+                            run = false;
+                        }
+                        if (validity == false) while (true) {
+                            System.out.print("Try Again? (Y/N): ");
+                            select = input.nextLine().toUpperCase();
+                            if (select.equals("Y")) {
+                                break;
+                            }
+                            else if (select.equals("N"))
+                                return;
+                            else System.out.println("Invalid input! Please try again.");
+                        }
+                    }
+                    break;
+                case 2: // Update Inspector name
+                    System.out.print("Name of Checker: ");
+                    new_input = input.nextLine();
+                    run = false;
+                    break;
+                case 3: // Update Result
+                    validity = false;
+                    int result = 0;
+                    while (!validity) {
+                        System.out.println("Bus Types: ");
+                        System.out.println("[1] Fail ");
+                        System.out.println("[2] Pass ");
+                        System.out.println("[0] Cancel ");
+                        System.out.println("Input Bus Type: ");
+                        result = Integer.parseInt(input.nextLine());
+                        switch (result) {
+                            case 1: case 2: case 0: validity = true; break;
+                            default:
+                                System.out.println("Invalid input, please try again.");
+                        }
+                    }
+                    if (result > 0) {
+                        new_input = String.valueOf(result-1);
+                        run = false;
+                    }
+                    break;
+                case 4: // Update Notes
+                    new_input = null;
+                    boolean isNotes;
+                    while (true) {
+                        System.out.print("Add notes? (Y/N): ");
+                        select = input.nextLine().toUpperCase();
+                        if (select.equals("Y")) {
+                            isNotes = true;
+                            break;
+                        }
+                        else if (select.equals("N")) {
+                            isNotes = false;
+                            break;
+                        }
+                        else System.out.println("Invalid input! Please try again.");
+                    }
+                    if (isNotes) {
+                        new_input = input.nextLine();
+                        run = false;
+                    }
 
-                    break;
-                case 2: // Update capacity
-                    // check if bus has been used in trips
-                    // If not, update capacity
-                    break;
-                case 3: // Update availability status
-                    // simple!
-                    break;
-                case 4: 
-                    // Also simple
-                    break;
-                case 5: 
                     break;
                 case 0:
                     goback = true;
@@ -526,7 +520,7 @@ public class SleeperChecksRecord {
             }
         }
 
-        
+        InspectionsDAO.update(new_input,checks.getCheckno(),choice);
 
     }
     

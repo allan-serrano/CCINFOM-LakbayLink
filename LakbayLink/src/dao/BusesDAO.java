@@ -83,6 +83,35 @@ public class BusesDAO {
 		return res;
 	}
 
+	public static int insertSubTable(
+		String plateno,
+		int bustype, 
+		double info1,
+		double info2
+	) throws SQLException {
+		PreparedStatement statement = null;
+
+		// inserts into main Bus Table
+		
+		// Inserts into the respective Specialization Tables
+		switch (bustype) {
+			case 1: 
+				statement = connection.prepareStatement("INSERT INTO seated(plateno, pitchcm, recldeg) VALUES (?,?,?)");
+				break;
+			case 2:
+				statement = connection.prepareStatement("INSERT INTO sleeper(plateno, berthlen, berthwid) VALUES (?,?,?)");
+				break;
+		}
+		statement.setString(1,plateno);
+		statement.setDouble(2,info1);
+		statement.setDouble(3,info2);
+		int res = statement.executeUpdate();
+
+		statement.close();
+
+		return res;
+	}
+
 	public static ArrayList<Buses> getmatches(
 		String input,
 		int choice
@@ -97,7 +126,7 @@ public class BusesDAO {
 				break;
 
 			case 2:
-				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN seated s ON b.plateno = s.plateno LEFT JOIN sleeper sl ON b.plateno = sl.plateno WHERE opno = ?"); 
+				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN seated s ON b.plateno = s.plateno LEFT JOIN sleeper sl ON b.plateno = sl.plateno LEFT JOIN operator o ON o.opno = b.opno WHERE operator LIKE ?"); 
 				statement.setString(1,input);
 				break;
 

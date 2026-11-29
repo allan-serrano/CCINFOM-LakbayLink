@@ -31,7 +31,7 @@ public class BusesRecord {
                     register();
                     break;
                 case 2: 
-                    search();
+                    ArrayList<Buses> bus = search();
                     break;
                 case 3:
                     update();
@@ -39,6 +39,8 @@ public class BusesRecord {
                 case 4:
                     delete();
                     break;
+                case 5:
+                    
                 case 0:
                     run = false;
                     break;
@@ -268,6 +270,7 @@ public class BusesRecord {
         boolean goback = false;
 
         boolean run = true;
+        int choice;
         while (run) {
             if (goback) {
                 goback = false;
@@ -281,19 +284,18 @@ public class BusesRecord {
             System.out.println("[5] Availability Status ");
             System.out.println("[0] Exit Search Menu ");
             System.out.println("Input choice: ");
-            int choice = Integer.parseInt(input.nextLine());
+            choice = Integer.parseInt(input.nextLine());
             switch (choice) {
                 case 1: 
                     System.out.print("Search Plate Number: ");
                     String plateno = input.nextLine();
-                    buses = BusesDAO.getmatches(plateno, choice);
+                    run = false;
                     break;
 
                 case 2:
-                    String opno = getOperator();
-                    if (opno != null) {
-                        buses = BusesDAO.getmatches(opno, choice);
-                    }
+                    System.out.print("Input operator name: ");
+                    String operator = input.nextLine();
+                    buses = BusesDAO.getmatches(operator, choice);
                     break;
 
                 case 3: 
@@ -377,24 +379,35 @@ public class BusesRecord {
     public static void update() throws SQLException {
         boolean validity = false;
         boolean goback = false;
-        String select;
-        int choice;
+        boolean run = true;
+        String select = null;
+        int choice = 0;
+        int categoryMode = 0;
 
         Buses bus = getBuses();
         if (bus == null) {
             return;
         }
+
+        boolean restricted = false;
+
+        // TODO: Restrict based on trips
+        // TODO: Restrict based on sleeper Inspections
         
-        while (true) {
+        while (run) {
             if (goback) {
                 goback = false;
                 break;
             }
+
             Buses.displayInfoHeader();
             bus.displayBusInfo();
             System.out.println("Update: ");
-            System.out.println("[1] Category ");
-            System.out.println("[2] Capacity ");
+            if (!restricted) {
+                System.out.println("[1] Category ");
+                System.out.println("[2] Capacity ");
+            }
+            
             System.out.println("[3] Availability Status ");
 
             if (bus.getbustype().equals("Seated")) {
@@ -414,26 +427,121 @@ public class BusesRecord {
             switch (choice) {
                 case 1: // Update category
                     // check if bus has been used in trips
-                    // Updates the category,
-                    // Prompts the user to input alternate table data.
-                    // Deletes previous category data.
+                    if (restricted) {
+                        System.out.println("Cannot update Category as the bus has been used in trips.");
+                    }
+                    else {
+                        // Updates the category assumes that there is no sleeper check hidged on this
+                        validity = false;
+                        do {
+                            System.out.println("[1] Seated ");
+                            System.out.println("[2] Sleeper ");
+                            System.out.println("[0] Return ");
+                            System.out.print("Select option: ");
+                            String option = input.nextLine();
+                            switch (Integer.parseInt(option)) {
+                                case 1: case 2:
+                                    select = option;
+                                    validity = true;
+                                    run = false;
+                                    break;
+                                case 0:
+                                    validity = true;
+                                    break; 
+                                default:
+                                    System.out.println("Invalid input, please try again.");
+                            }
+                        } while (validity == false);
+                        // Deletes subcategories
+                        BusesDAO.delete(bus.getPlateno(),1);
+                        BusesDAO.delete(bus.getPlateno(),2);
+
+                        // Prompts user for new measurements for x category.
+                        double info1 = 0.0, info2 = 0.0;
+                        if (Integer.parseInt(select) == 1) {
+                            System.out.print("Input Seat Pitch (cm): ");
+                            info1 = Double.parseDouble(input.nextLine());
+
+                            System.out.print("Input Maximum recline angle (degrees): ");
+                            info2 = Double.parseDouble(input.nextLine());
+                        }
+
+                        if (Integer.parseInt(select) == 2) {
+                            System.out.print("Input Berth Length (cm): ");
+                            info1 = Double.parseDouble(input.nextLine());
+
+                            System.out.print("Input Berth Width (degrees): ");
+                            info2 = Double.parseDouble(input.nextLine());
+                        }
+                        BusesDAO.insertSubTable(bus.getPlateno(), Integer.parseInt(select), info1, info2);
+
+                    }
 
                     break;
                 case 2: // Update capacity
-                    // check if bus has been used in trips
+                    if (restricted) { // check if bus has been used in trips
+                        System.out.println("Cannot update Capacity as the bus has been used in trips.");
+                    }
+                    else {
+                        System.out.print("Input capacity: ");
+                        select = input.nextLine();
+                        run = false;
+                    }
                     // If not, update capacity
                     break;
                 case 3: // Update availability status
-                    // simple!
+                    validity = false;
+                    do {
+                        System.out.println("[1] Active ");
+                        System.out.println("[2] Maintenance ");
+                        System.out.println("[3] Retired ");
+                        System.out.println("[0] Return ");
+                        System.out.print("Select option: ");
+                        String option = input.nextLine();
+                        switch (Integer.parseInt(option)) {
+                            case 1: case 2: case 3:
+                                select = option;
+                                validity = true;
+                                run = false;
+                                break;
+                            case 0:
+                                validity = true;
+                                break; 
+                            default:
+                                System.out.println("Invalid input, please try again.");
+                        }
+                    } while (validity == false);
                     break;
                 case 4: 
-                    // Also simple
+                    System.out.printf("Input measurements for %s: ", bus.getbustype().equals("Seated") ? "Seat Pitch (cm)" : "Berth Length (cm)");
+                    select = input.nextLine();
+                    switch (bus.getbustype()) {
+                        default: case "Seated":
+                            categoryMode = 1;
+                            break;
+                        case "Sleeper":
+                            categoryMode = 2;
+                            break;
+                    }
+                    run = false;
                     break;
                 case 5: 
                     // also also simple
+                    System.out.printf("Input measurements for %s: ", bus.getbustype().equals("Seated") ? "Maximum Seat Reclin (deg)" : "Berth Width (cm)");
+                    select = input.nextLine();
+                    switch (bus.getbustype()) {
+                        default: case "Seated":
+                            categoryMode = 1;
+                            break;
+                        case "Sleeper":
+                            categoryMode = 2;
+                            break;
+                    }
+                    run = false;
                     break;
                 case 0:
                     goback = true;
+                    run = false;
                     break;
 
                 default:
@@ -441,7 +549,7 @@ public class BusesRecord {
             }
         }
 
-        
+        BusesDAO.update(select, bus.getPlateno(),choice,categoryMode);
 
     }
     
@@ -472,5 +580,23 @@ public class BusesRecord {
                 return;
             else System.out.println("Invalid input! Please try again.");
         }
+    }
+
+    public static void fleetTripSummary() throws SQLException {
+        String select;
+
+        Buses bus = getBuses();
+        if (bus == null) {
+            return;
+        }
+        boolean run = true;
+
+        // TODO: Start and End Dates
+        // TODO: May select a specific operator or ALL
+        // TODO: A Specific vehicle category or ALL
+        // TODO: Considers Scheduled, Departed and Completed Trips
+
+        // TODO: Filter based on count, blank = no min.
+        // sort by Operator, trip count, Registration plate.
     }
 }

@@ -420,9 +420,7 @@ public class PassengerRecords {
                 LocalDate tempDate = LocalDate.parse(input);
 
                 if (tempDate.isBefore(startDate)) {
-                    System.out.println(
-                        "[!] End date cannot be earlier than start date."
-                    );
+                    System.out.println("\n[!] End date cannot be earlier than start date.\n");
                 } else {
                     endDate = tempDate;
                 }

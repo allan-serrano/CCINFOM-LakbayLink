@@ -67,7 +67,7 @@ public class InspectionsDAO {
 			statement.setString(2, plateno);
 			statement.setTimestamp(3, Timestamp.valueOf(checkdt));
 			statement.setString(4, checker);
-			switch(result) { // 1 = Fail, 2 = Pass
+			switch(result) { // 0 = Fail, 1 = Pass
 				case 0: statement.setString(5, "Fail"); break;
 				case 1: statement.setString(5, "Pass"); break;
 			}

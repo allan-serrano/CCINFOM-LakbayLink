@@ -35,6 +35,12 @@ public class BusesRecord {
                 case 3:
                     update();
                     break;
+                case 4:
+                    delete();
+                    break;
+                case 0:
+                    run = false;
+                    break;
                 default:
                     System.out.println("Invalid input try again");
             }
@@ -82,6 +88,7 @@ public class BusesRecord {
         System.out.println("Input Registration Plate: ");
         String plateno = input.nextLine();
 
+        // TODO: Ensure that fleet number is not duplicated in the same operator
         System.out.println("Input Fleet Number: ");
         String fleetno = input.nextLine();
 
@@ -304,8 +311,6 @@ public class BusesRecord {
 
     // update func
     private static void update() throws SQLException {
-        connect = DBConnection.getConnection();
-        String sql;
         boolean validity = false;
         boolean goback = false;
         String select;
@@ -378,17 +383,22 @@ public class BusesRecord {
             choice = Integer.parseInt(input.nextLine());
             search();
             switch (choice) {
-                case 1:
+                case 1: // Update category
+                    // check if bus has been used in trips
                     // Updates the category,
                     // Prompts the user to input alternate table data.
                     // Deletes previous category data.
 
                     break;
-                case 2: 
+                case 2: // Update capacity
+                    // check if bus has been used in trips
+                    // If not, update capacity
                     break;
-                case 3: 
+                case 3: // Update availability status
+                    // simple!
                     break;
                 case 4: 
+                    // Also simple
                     break;
                 case 5: 
                     break;
@@ -406,4 +416,65 @@ public class BusesRecord {
     }
     
     // delete func
+    private static void delete() throws SQLException {
+        boolean validity = false;
+        String select;
+        int busSelect;
+
+        Buses bus = null;
+
+        // get Bus to delete
+        do {
+            ArrayList<Buses> busList = search();
+            if (busList.size() == 0) {
+                System.out.println("No buses found!");
+                return;
+            }
+            else {
+                Buses.displayInfoHeader();
+                for (int i = 0;i<busList.size();i++) {
+                    System.out.printf("[%02d]",i+1);
+                    busList.get(i).displayBusInfo();
+                }
+                System.out.printf("[%02d] Cancel",0);
+                busSelect = Integer.parseInt(input.nextLine());
+                if (busSelect <= 0) {
+                    bus = null;
+                }
+                else bus = busList.get(busSelect-1);
+                // if we have a bus, continue
+                if (bus != null) {
+                    validity = true;
+                }
+                else {
+                    System.out.println("No buses selected");
+                    while (true) {
+                        System.out.print("Try Again? (Y/N): ");
+                        select = input.nextLine().toUpperCase();
+                        if (select.equals("Y")) {
+                            break;
+                        }
+                        else if (select.equals("N"))
+                            return;
+                        else System.out.println("Invalid input! Please try again.");
+                    }
+                }
+            }
+        } while (validity == false);
+        
+        while (true) {
+            Buses.displayInfoHeader();
+            bus.displayBusInfo();
+            System.out.print("Will you delete this bus? (Y/N): ");
+            select = input.nextLine().toUpperCase();
+            if (select.equals("Y")) {
+                int result = BusesDAO.delete(bus.getPlateno(),1);
+                if (result > 0) System.out.println("Successfully Deleted record");
+                return;
+            }
+            else if (select.equals("N"))
+                return;
+            else System.out.println("Invalid input! Please try again.");
+        }
+    }
 }

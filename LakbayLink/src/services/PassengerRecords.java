@@ -1,32 +1,46 @@
 package services;
 import models.Passengers;
-import models.Bookings;
 import dao.PassengersDAO;
 
 import java.util.*;
 import java.sql.*;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
+//import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class PassengerRecords {
 	private static Scanner scan = new Scanner(System.in);
 	
-	private static final String BOOKING_FORMAT = "%5s  %8s  %8s  %8s  %7s  %-19s  %10s  %12s  %-19s  %10s  %12s  %11s%n";
 	private static final String PASSENGER_FORMAT = "%5s  %8s  %-25s  %-15s  %-30s%n";
 	private static final String PASSENGER_SINGLE_FORMAT = "%8s  %-25s  %-15s  %-30s%n";
-	private static final DateTimeFormatter SQL_DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+	private static final String PASSENGER_REPORT_FORMAT = "%5s %8s  %-25s  %-15s\n";
+	//private static final DateTimeFormatter SQL_DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+	
+	public static boolean getChoice(String choice) throws IllegalArgumentException {
+		switch(choice) {
+		case "Y":
+			return true;
+
+		case "N":
+	        return false;
+
+		default:
+			throw new IllegalArgumentException("[!] Invalid input! Please try again.");
+	 }
+	}
 	
 	public static void recordsMenu() throws SQLException{
 		while(true) {
 			// set connections related to the module
 			PassengersDAO.setConnection();
-			
-			System.out.println("\n========Passenger Records========"
+			System.out.println("\n================="
+							+ "\nPASSENGER RECORDS"
+							+ "\n================="
 							+ "\n\n[1] Registration"
 							+ "\n[2] Update"
 							+ "\n[3] Search"
 							+ "\n[4] Delete"
-							+ "\n[5] Get Bookings"
+							+ "\n[5] Passenger Bookings"
 							+ "\n[6] Go Back");
 			
 			int choice = 0;
@@ -41,7 +55,7 @@ public class PassengerRecords {
 					if (choice <= 0 || choice > 6) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
 						break;
 				} catch(IllegalArgumentException e) {
-						System.out.println(e.getMessage());
+						System.out.println("\n" + e.getMessage());
 				}
 			}
 			
@@ -70,26 +84,17 @@ public class PassengerRecords {
 			}
 			
 			if(choice != 6) {
-				System.out.print("\nReturn to Passenger Records?[Y/N]: ");
 				String goback;
 				boolean quit = false;
 				while(true) {
+					System.out.print("\nReturn to Passenger Records?[Y/N]: ");
 					try {
-						goback = scan.nextLine();
+						goback = scan.nextLine().trim().toUpperCase();
 						
-						switch(goback.trim().toUpperCase()) {
-							case "Y": 
-								break;
-							case "N":
-								quit = true;
-								break;
-							default:
-								throw new IllegalArgumentException("[!] Invalid input! Please try again: ");
-						}
-						
+						if(!getChoice(goback)) quit = true;
 						break;
 					} catch(IllegalArgumentException e) {
-						System.out.print(e.getMessage());
+						System.out.print("\n" + e.getMessage() + "\n");
 					}
 				}
 				
@@ -138,46 +143,23 @@ public class PassengerRecords {
 	            email);
 	}
 	
-	public static void displayBookingHeader() {
-	    System.out.printf(BOOKING_FORMAT,
-	            "no.", "bookno", "passno", "tripno", "seatno", "bookedat",
-	            "bookedstat", "quotfare", "paidat", "paymeth", "payref", "bookversion");
+	public static void displayReportHeader() {
+		System.out.printf(PASSENGER_REPORT_FORMAT,
+	            "no.", "passno", "fullname", "booking_count");
 	}
 	
-	public static void displayBooking(Bookings booking, int ctr) {	
-		// display booking record
-		String paidat;
-	    String paymeth;
-	    String payref;
-
-	    if (booking.getPayref() == null) {
-	        paidat = "N/A";
-	        paymeth = "N/A";
-	        payref = "N/A";
-	    }
-	    else {
-	        paidat = String.valueOf(booking.getPaidat().format(SQL_DATETIME));
-	        paymeth = String.valueOf(booking.getPaymeth());
-	        payref = String.valueOf(booking.getPayref());
-	    }
-
-	    System.out.printf(BOOKING_FORMAT,
+	public static void displayReportPassenger(Passengers passenger, int ctr) {
+		System.out.printf(PASSENGER_REPORT_FORMAT,
 	            "[" + ctr + "]",
-	            booking.getBookno(),
-	            booking.getPassno(),
-	            booking.getTripno(),
-	            booking.getSeatno(),
-	            booking.getBookedat().format(SQL_DATETIME),
-	            booking.getBookstat(),
-	            String.format("%,.2f", booking.getQuotfare()),
-	            paidat,
-	            paymeth,
-	            payref,
-	            booking.getVersion());
+	            passenger.getPassno(),
+	            passenger.getFullname(),
+	            passenger.getBookingCount());
 	}
 	
 	public static void registration() throws SQLException{		
-			System.out.println("\n========REGISTRATION========\n");
+			System.out.println("\n============"
+					+ "\nREGISTRATION"
+					+ "\n============\n");
 			
 			// get name
 			System.out.print("Last Name: ");
@@ -191,28 +173,21 @@ public class PassengerRecords {
 			String phone = scan.nextLine();
 			
 			// get email
-			System.out.print("Do you want to add an Email?[Y/N]: ");
 			String hasEmail;
 			String email = null;
 			
 			while(true) {
+				System.out.print("Do you want to add an Email?[Y/N]: ");
 				try {
-					hasEmail = scan.nextLine();
+					hasEmail = scan.nextLine().trim().toUpperCase();
 					
-					switch(hasEmail.trim().toUpperCase()) {
-						case "Y": 
-							System.out.print("Email: ");
-							email = scan.nextLine();
-							break;
-						case "N":
-							break;
-						default:
-							throw new IllegalArgumentException("\n[!] Invalid input! Please try again.");
+					if(getChoice(hasEmail)) {
+						System.out.print("Email: ");
+						email = scan.nextLine();
 					}
-					
 					break;
 				} catch(IllegalArgumentException e) {
-					System.out.println(e.getMessage());
+					System.out.println("\n"+e.getMessage()+"\n");
 				}
 			}
 			
@@ -224,7 +199,9 @@ public class PassengerRecords {
 	
 	// TODO: cover case where there is a number format exception for choosing match.
 	public static Passengers search() throws SQLException, NullPointerException{
-		System.out.println("\n========SEARCH========");
+		System.out.println("\n======"
+						+"\nSEARCH"
+						+"\n======");
 		System.out.println("\nSearch By:");
 		System.out.println("[1] - Passenger Number"
 								+ "\n[2] - Name"
@@ -253,7 +230,13 @@ public class PassengerRecords {
 		// print matches
 		int ctr = 1;
 		
-		System.out.println("\n========MATCHES========\n");
+		if(passengers.isEmpty()) {
+			throw new NullPointerException("[!] List cannot be generated as there are no records that match the inputs.");
+        }
+		
+		System.out.println("\n======="
+					+"\nMATCHES"
+					+"\n=======\n");
 		displayPassengerHeader();
 		for (Passengers passenger : passengers) {
 			displayPassenger(passenger, ctr);
@@ -265,11 +248,19 @@ public class PassengerRecords {
 		int index = Integer.parseInt(scan.nextLine());
 		
 		if(index == 0) throw new NullPointerException("[!] No matching record was found.");
-		return passengers.get(index - 1);
+		
+		// display one record of passenger
+		Passengers passenger = passengers.get(index - 1);
+		
+		System.out.println("\nPassenger Details\n");
+		displayPassengerSingle(passenger);
+		return passenger;
 	}
 	
 	public static void update() throws SQLException, NullPointerException{
-		System.out.println("\n========UPDATE========");
+		System.out.println("\n======"
+					+"\nUPDATE"
+					+"\n======");
 		
 		Passengers passenger = null;
 		
@@ -281,28 +272,18 @@ public class PassengerRecords {
 				passenger = search();
 				break;
 			} catch(NullPointerException NP) {
-				System.out.println(NP.getMessage() + " Try again? [Y/N]");
-				
-				boolean validChoice = false;
-
-				while (!validChoice) {
-					System.out.print("Choice: ");
-				    String choice = scan.nextLine().toUpperCase();
-
-				    switch(choice) {
-				        case "Y":
-				            validChoice = true;
-				            break;
-
-				        case "N":
-				            validChoice = true;
-				            break searchLoop;
-
-				        default:
-				            System.out.println("[!] Invalid input! Please try again.");
-				    }
+				// get choice
+				while(true) {
+					try {
+						System.out.print(NP.getMessage() + " Try again? [Y/N]: ");
+						String choice = scan.nextLine().toUpperCase();
+						
+						if(!getChoice(choice)) break searchLoop;
+						break;
+					} catch(IllegalArgumentException e) {
+						System.out.println("\n"+e.getMessage()+"\n");
+					}
 				}
-				
 			// TODO: UPDATE THIS ERROR HANDLING
 			} catch(SQLException e) {
 				throw e;
@@ -310,9 +291,6 @@ public class PassengerRecords {
 		}
 		
 		if (passenger == null) throw new NullPointerException("[!] No matching record was found.");
-		
-		// display one record of passenger
-		displayPassengerSingle(passenger);
 		
 		System.out.println("\nEdit:");
 		System.out.println("[1] - Name"
@@ -334,8 +312,6 @@ public class PassengerRecords {
 			}
 		}
 		
-		// display one record of passenger
-		displayPassengerSingle(passenger);
 		String new_input = null;
 		
 		switch(choice) {
@@ -361,138 +337,115 @@ public class PassengerRecords {
 	}
 	
 	public static void delete() throws SQLException, NullPointerException {
-		System.out.println("\n========DELETE========");
-		
-		Passengers passenger = null;
-		
-		// if no passenger was found, ask the user for another input
-		// or give the option to leave.
-		searchLoop:
-		while(true) {
-			try {
-				passenger = search();
-				break;
-			} catch(NullPointerException NP) {
-				System.out.println(NP.getMessage() + " Try again? [Y/N]");
-				
-				boolean validChoice = false;
+	    System.out.println("\n======"
+	                + "\nDELETE"
+	                + "\n======");
 
-				while (!validChoice) {
-					System.out.print("Choice: ");
-				    String choice = scan.nextLine().toUpperCase();
+	    Passengers passenger = null;
 
-				    switch(choice) {
-				        case "Y":
-				            validChoice = true;
-				            break;
+	    // if no passenger was found, ask the user for another input
+	    // or give the option to leave.
+	    searchLoop:
+	    while (true) {
+	        try {
+	            passenger = search();
+	            break;
+	        } catch (NullPointerException NP) {
+	            // get choice
+	            while (true) {
+	                try {
+	                    System.out.print(NP.getMessage() + " Try again? [Y/N]: ");
+	                    String choice = scan.nextLine().toUpperCase();
 
-				        case "N":
-				            validChoice = true;
-				            break searchLoop;
+	                    if (!getChoice(choice)) break searchLoop;
+	                    break;
+	                } catch (IllegalArgumentException e) {
+	                    System.out.println("\n" + e.getMessage() + "\n");
+	                }
+	            }
+	        }
+	    }
 
-				        default:
-				            System.out.println("[!] Invalid input! Please try again.");
-				    }
-				}
-				
-			// TODO: UPDATE THIS ERROR HANDLING
-			} catch(SQLException e) {
-				throw e;
-			}
-		}
-			
-		if (passenger == null) throw new NullPointerException("[!] No matching record was found.");
-		
-		System.out.println("");
-		// display one record of passenger
-		displayPassengerSingle(passenger);
-		System.out.println();
-			
-		choiceLoop:
-		while(true) {
-			try {
-				System.out.print("Are you sure you want to delete this record? [Y/N]: ");
-				String choice = scan.nextLine().toUpperCase();
+	    if (passenger == null) throw new NullPointerException("[!] No matching record was found.");
 
-				switch(choice) {
-					case "Y":
-						PassengersDAO.deletion(passenger.getPassno());
-						System.out.println("\nSuccessfully deleted!");
-						break;
+	    while (true) {
+	        try {
+	            System.out.print("Are you sure you want to delete this record? [Y/N]: ");
+	            String choice = scan.nextLine().toUpperCase();
 
-					case "N":
-				        break choiceLoop;
-
-					default:
-						throw new IllegalArgumentException("[!] Invalid input! Please try again.");
-				 }
-				break;
-			} catch(IllegalArgumentException e) {
-				System.out.println("\n" + e.getMessage() + "\n");
-			} catch(SQLException e) {
-				System.out.println("\n" + e.getMessage());
-				break;
-			}
-		}
+	            if (getChoice(choice)) {
+	                PassengersDAO.deletion(passenger.getPassno());
+	                System.out.println("\nSuccessfully deleted!");
+	            }
+	            break;
+	        } catch (IllegalArgumentException e) {
+	            System.out.println("\n" + e.getMessage() + "\n");
+	        } catch (SQLException e) {
+	            System.out.println("\n" + e.getMessage());
+	            break;
+	        }
+	    }
 	}
 	
 	public static void passenger_bookings() throws SQLException {
-		System.out.println("\n========Passenger Bookings========");
+		LocalDate startDate = null;
+        LocalDate endDate = null;
+        
+		System.out.println("\n=========================="
+				+ "\nPassenger Booking Activity"
+				+ "\n=========================="
+				+ "\n\nInput specified booking period");
 		
-		Passengers passenger = null;
-		
-		// if no passenger was found, ask the user for another input
-		// or give the option to leave.
-		searchLoop:
-		while(true) {
-			try {
-				passenger = search();
-				break;
-			} catch(NullPointerException NP) {
-				System.out.println(NP.getMessage() + " Try again? [Y/N]");
-				
-				boolean validChoice = false;
+		 // Input start date
+        while (startDate == null) {
+            System.out.print("Enter start date (YYYY-MM-DD): ");
+            String input = scan.nextLine();
 
-				while (!validChoice) {
-					System.out.print("Choice: ");
-				    String choice = scan.nextLine().toUpperCase();
+            try {
+                startDate = LocalDate.parse(input);
+            } catch (DateTimeParseException e) {
+                System.out.println("[!] Invalid date. Please use YYYY-MM-DD.");
+            }
+        }
+	
+        // Input end date
+        while (endDate == null) {
+            System.out.print("Enter end date (YYYY-MM-DD): ");
+            String input = scan.nextLine();
 
-				    switch(choice) {
-				        case "Y":
-				            validChoice = true;
-				            break;
+            try {
+                LocalDate tempDate = LocalDate.parse(input);
 
-				        case "N":
-				            validChoice = true;
-				            break searchLoop;
+                if (tempDate.isBefore(startDate)) {
+                    System.out.println(
+                        "[!] End date cannot be earlier than start date."
+                    );
+                } else {
+                    endDate = tempDate;
+                }
 
-				        default:
-				            System.out.println("[!] Invalid input! Please try again.");
-				    }
-				}
-				
-			// TODO: UPDATE THIS ERROR HANDLING
-			} catch(SQLException e) {
-				throw e;
-			}
-		}
-			
-		if (passenger == null) throw new NullPointerException("[!] No matching record was found.");
-		
-		System.out.println("");
-		
-		// display one record of passenger
-		displayPassengerSingle(passenger);
-		System.out.println();
-		
-		ArrayList<Bookings> bookings = PassengersDAO.retrieveBookings(passenger.getPassno());
-		
-		int ctr = 1;
-		
-		displayBookingHeader();
-		for(Bookings booking: bookings) {
-			displayBooking(booking, ctr);
-			ctr++;
-		}
+            } catch (DateTimeParseException e) {
+                System.out.println("[!] Invalid date. Please use YYYY-MM-DD.");
+            }
+        }
+        
+        System.out.println("\nSelected Reporting Period"
+        					+ "\nStart Date: " + startDate
+        					+ "\nEnd Date: " + endDate
+        					+ "\n");
+        
+        ArrayList<Passengers> passengers = PassengersDAO.retrieveReport1(startDate, endDate);
+	
+        if(passengers.isEmpty()) {
+        	System.out.println("[!] Report cannot be generated as there are no records that match the inputs.");
+        }
+        else {
+        	int ctr = 0;
+            displayReportHeader();
+            for(Passengers passenger : passengers) {
+            	displayReportPassenger(passenger, ctr);
+            	ctr++;
+            }
+        }
 	}
 }

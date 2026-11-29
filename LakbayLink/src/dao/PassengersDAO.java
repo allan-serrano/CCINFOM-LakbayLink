@@ -5,12 +5,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Connection;
 import java.util.ArrayList;
-import java.time.LocalDateTime;
-import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import database.DBConnection;
 import models.Passengers;
-import models.Bookings;
 
 public class PassengersDAO {
 	private static Connection connection = null;
@@ -19,28 +17,24 @@ public class PassengersDAO {
 		connection = DBConnection.getConnection();
 	}
 	
-	public static int getCount() throws SQLException{
-		PreparedStatement statement = connection.prepareStatement(
-                "SELECT count(DISTINCT passno) AS total FROM passengers");
-		
-		int total = 0;
+	public static int getMaxNumber() throws SQLException {
+	    int max = 0;
 
-		try (ResultSet result = statement.executeQuery()) {
-		    if (result.next()) {
-		        total = result.getInt("total");
-		    }
-		}
-		
-		if(total > 0) total++;
-		statement.close();
-		
-		return total;
+	    try (PreparedStatement statement = connection.prepareStatement(
+	            "SELECT 	MAX(CAST(SUBSTRING(passno, 4) AS UNSIGNED)) AS max_no "
+	          + "FROM 		passengers");
+	         ResultSet result = statement.executeQuery()) {
+
+	        if (result.next()) {
+	            max = result.getInt("max_no");   // returns 0 if the table is empty (NULL)
+	        }
+	    }
+
+	    return max;
 	}
-	
+
 	public static String generateID() throws SQLException {
-		int numerical = getCount();
-		
-		return "PAX" + String.format("%05d", numerical);
+	    return String.format("PAX%05d", getMaxNumber() + 1);
 	}
 	
 	public static int insert(String name, String id, String phone, String email) throws SQLException{
@@ -96,8 +90,9 @@ public class PassengersDAO {
 	public static void deletion(String id) throws SQLException{
 		PreparedStatement statement;
 		statement = connection.prepareStatement(
-                "SELECT count(b.bookno) AS booking_count FROM passengers p JOIN bookings b" +
-				" ON p.passno = b.passno WHERE p.passno = ?");
+                "SELECT		count(b.bookno) AS booking_count "
+               +"FROM 		passengers p JOIN bookings b "
+			   +"						ON p.passno = b.passno WHERE p.passno = ?");
 		statement.setString(1, id);
 		
 		ResultSet result = statement.executeQuery();
@@ -110,7 +105,7 @@ public class PassengersDAO {
 		if (totalBookings > 0) 
 			{
 				statement.close();
-				throw new SQLException("[!] Passenger has bookings, record cannot be deleted.");
+				throw new SQLException("[!] Cannot delete: this passenger has existing bookings.");
 			}
 		
 		statement = connection.prepareStatement("DELETE FROM passengers WHERE passno = ?");
@@ -119,35 +114,35 @@ public class PassengersDAO {
 		statement.executeUpdate();
 	}
 	
-	public static ArrayList<Bookings> retrieveBookings(String id) throws SQLException{
+	public static ArrayList<Passengers> retrieveReport1(LocalDate start, LocalDate end) throws SQLException {
 		PreparedStatement statement;
 		statement = connection.prepareStatement(
-                "SELECT b.* FROM passengers p LEFT JOIN bookings b" +
-				" ON p.passno = b.passno WHERE p.passno = ? ORDER BY b.bookedat DESC");
-		statement.setString(1, id);
+		        "SELECT   p.passno, p.fullname, COUNT(t.tripno) AS book_count "
+		      + "FROM     passengers p LEFT JOIN bookings b "
+		      +                 			"ON p.passno = b.passno "
+		      +                 			"AND b.bookstat IN ('Reserved', 'Paid') "
+		      +         			  "LEFT JOIN trips t "
+		      +                 			"ON b.tripno = t.tripno "
+		      +                 			"AND DATE(t.departs) >= ? "
+		      +                 			"AND DATE(t.departs) <= ? "
+		      + "GROUP BY p.passno "
+		      + "ORDER BY book_count DESC, p.passno DESC");
+		
+		statement.setObject(1, start);
+		statement.setObject(2, end);
 		
 		ResultSet results = statement.executeQuery();
 		
-		ArrayList<Bookings> bookings = new ArrayList<>();
-		
+		ArrayList<Passengers> passengers = new ArrayList<>();
 		while(results.next()) {
-			String bookno = results.getString("bookno");
 			String passno = results.getString("passno");
-			String tripno = results.getString("tripno");
-			int seatno = results.getInt("seatno");
-			LocalDateTime bookedat = results.getObject("bookedat", LocalDateTime.class);
-			String bookstat = results.getString("bookstat");
-			BigDecimal quotfare = results.getObject("quotfare", BigDecimal.class);
-			LocalDateTime paidat = results.getObject("paidat", LocalDateTime.class);
-			String paymeth = results.getString("paymeth");
-			String payref = results.getString("payref");
-			int bookversion = results.getInt("bookversion");
+			String fullname = results.getString("fullname");
+			int bookingcount = results.getInt("book_count");
 			
-			bookings.add(new Bookings(
-					bookno, passno, tripno, seatno, bookedat, bookstat, quotfare, paidat, paymeth, payref, bookversion));
+			passengers.add(new Passengers(passno, fullname, bookingcount));
 		}
 		
-		return bookings;
+		return passengers;
 	}
 	
 	public static ArrayList<Passengers> getMatches(String input, int choice) throws SQLException {
@@ -156,17 +151,26 @@ public class PassengersDAO {
 		switch (choice) {
 		    case 1:
 		        statement = connection.prepareStatement(
-		                "SELECT passno, fullname, phone, email FROM passengers WHERE passno = ?");
+		                "SELECT 	passno, fullname, phone, email "
+		        	   +"FROM 		passengers "
+		        	   +"WHERE passno = ? "
+		        	   +"ORDER BY fullname, passno");
 		        statement.setString(1, "%" + input + "%");
 		        break;
 		    case 2:
 		        statement = connection.prepareStatement(
-		                "SELECT passno, fullname, phone, email FROM passengers WHERE fullname LIKE ?");
+		                "SELECT 	passno, fullname, phone, email "
+		        	   +"FROM 		passengers "
+		               +"WHERE 		fullname LIKE ? "
+		        	   +"ORDER BY 	fullname, passno");
 		        statement.setString(1, "%" + input + "%");
 		        break;
 		    default:
 		        statement = connection.prepareStatement(
-		                "SELECT passno, fullname, phone, email FROM passengers WHERE phone LIKE ?");
+		                "SELECT passno, fullname, phone, email "
+		               +"FROM passengers "
+		               +"WHERE phone LIKE ? "
+		               +"ORDER BY fullname, passno");
 		        statement.setString(1, "%" + input + "%");
 		        break;
 		}

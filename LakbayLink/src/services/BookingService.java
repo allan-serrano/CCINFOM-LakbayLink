@@ -58,7 +58,6 @@ public class BookingService {
 		displayDetail(b);
 	}
 
-	// ================= QUOTED FARE CORRECTION =================
 
 	public static void correctFare() throws SQLException {
 		System.out.println("\n========CORRECT QUOTED FARE========");
@@ -162,7 +161,7 @@ public class BookingService {
 
 
 	
-	// returns a freshly loaded booking (current version) or null
+	// returns current version or null
 	private static Bookings selectBooking() throws SQLException {
 		System.out.println("Press Enter to skip any criterion.");
 		String bookno = readOptional("Booking reference: ");

@@ -115,6 +115,7 @@ CREATE TABLE bookings (
  paidat DATETIME NULL,
  paymeth ENUM('Cash','GCash','Card') NULL,
  payref VARCHAR(30) NULL,
+ bookversion INT UNSIGNED NOT NULL DEFAULT 1,
  UNIQUE KEY uq_booking_receipt (payref),
  UNIQUE KEY uq_booking_active_seat (tripno,(CASE WHEN bookstat IN ('Reserved','Paid') THEN seatno ELSE NULL END)),
  UNIQUE KEY uq_booking_active_pass (tripno,(CASE WHEN bookstat IN ('Reserved','Paid') THEN passno ELSE NULL END)),
@@ -130,6 +131,7 @@ CREATE TABLE bookings (
   (bookstat='Paid' AND paidat IS NOT NULL AND paidat>=bookedat AND paymeth IS NOT NULL AND payref IS NOT NULL AND CHAR_LENGTH(TRIM(payref))>0)
   OR (bookstat IN ('Reserved','Cancelled') AND paidat IS NULL AND paymeth IS NULL AND payref IS NULL))
 ) ENGINE=InnoDB;
+
 
 -- Rules still requiring application transactions:
 -- Seat within capacity; future Scheduled trip and active operator/bus at booking;

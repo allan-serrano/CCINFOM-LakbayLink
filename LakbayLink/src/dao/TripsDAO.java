@@ -89,49 +89,55 @@ public class TripsDAO{
     }
     
     //Find similar trips
-    public static ArrayList<Trips> searchTrips(String tripNo,String opNo, String orgCode, 
-            String dstCode, LocalDate startDate, LocalDate endDate, String statNo) throws SQLException {
+    public static ArrayList<Trips> searchTrips(String tripNo, String opname, String orgCode, 
+            String dstCode, LocalDate startDate, LocalDate endDate, String statNo, String busstat, String opstat) throws SQLException {
 
         StringBuilder sql = new StringBuilder(
-            "SELECT tripno, plateno, orgcode, dstcode, departs, arrives, fare, tripstatno "
-          + ""
-          + "FROM trips"
-          + "LEFT JOIN buses b ON t.plateno = b.plateno"
-          + "WHERE 1=1 "
+            "SELECT t.tripno, t.plateno, t.orgcode, t.dstcode, t.departs, t.arrives, t.fare, t.tripstatno "
+            +"FROM trips t"
+            +"JOIN buses b ON t.plateno = b.plateno"
+            +"JOIN operators o on b.opno = o.opno"
+            + "WHERE 1=1 "
         );
         List<Object> params = new ArrayList<>();
 
         if (tripNo != null) {
-            sql.append("AND tripno = ? ");
+            sql.append("AND t.tripno = ? ");
             params.add(tripNo);
         }
-        if(opNo != null){
-            sql.append("AND b.opNo= ?");
-            params.add(opNo);
+        if(opname != null){
+            sql.append("AND b.opname= ?");
+            params.add(opname);
 			
-		}
+	}
         if (orgCode != null) {
-            sql.append("AND orgcode = ? ");
+            sql.append("AND t.orgcode = ? ");
             params.add(orgCode);
         }
         if (dstCode != null) {
-            sql.append("AND dstcode = ? ");
+            sql.append("AND t.dstcode = ? ");
             params.add(dstCode);
         }
         if (startDate != null) {
-            sql.append("AND departs >= ? ");
-            params.add(Timestamp.valueOf(startDate.atStartOfDay()));
+            sql.append("AND t.departs >= ? ");
+            params.add(startDate.atStartOfDay());
         }
         if (endDate != null) {
-            sql.append("AND departs < ? ");
-            params.add(Timestamp.valueOf(endDate.plusDays(1).atStartOfDay()));
+            sql.append("AND t.departs < ? ");
+            params.add(endDate.plusDays(1).atStartOfDay());
         }
         if (statNo != null) {
-            sql.append("AND tripstatno = ? ");
+            sql.append("AND t.tripstatno = ? ");
             params.add(statNo);
         }
-        
-
+        if (busstat != null) {
+            sql.append("AND b.busstat = ? ");
+            params.add(busstat);
+        }
+        if (opstat != null) {
+            sql.append("AND o.opstat= ? ");
+            params.add(opstat);
+        }
         sql.append("ORDER BY departs ASC, tripno ASC");
 
         ArrayList<Trips> results = new ArrayList<>();

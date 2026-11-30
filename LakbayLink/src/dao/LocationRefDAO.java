@@ -16,7 +16,11 @@ public class LocationRefDAO {
     }
     
     public static ArrayList<LocationRef> getAllLocations() throws SQLException {
-        String sql = "SELECT locationcode, locationname, locationcity FROM location_ref ORDER BY locationcity ASC, locationname ASC";
+        String sql = """
+					SELECT locationcode, locationname, locationcity 
+					FROM location_ref 
+					ORDER BY locationcity ASC, locationname ASC;
+					""";
         ArrayList<LocationRef> list = new ArrayList<>();
 
         PreparedStatement ps = connection.prepareStatement(sql);
@@ -56,7 +60,10 @@ public class LocationRefDAO {
     }
 
     public boolean updateLocation(LocationRef location) throws SQLException {
-        String sql = "UPDATE location_ref SET locationname = ?, locationcity = ? WHERE locationcode = ?";
+        String sql ="""
+					UPDATE location_ref 
+					SET locationname = ?, locationcity = ? WHERE locationcode = ?;
+					""";
   
             PreparedStatement ps = connection.prepareStatement(sql);
             ps.setString(1, location.getLocationName());

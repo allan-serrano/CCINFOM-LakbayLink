@@ -119,6 +119,81 @@ public class BusesDAO {
 		PreparedStatement statement = null;
 
 		// Determine the matching condition
+		// 0: Get All
+		// 1: Search via plateno
+		// 2: Search via opno
+		// 3: Search via fleetno
+		// 4: Search via bustype
+		// 5: Search via status
+		switch (choice) {
+			case 1:
+				statement = connection.prepareStatement("SELECT * FROM buses WHERE plateno = ?"); 
+				statement.setString(1,input);
+				break;
+
+			case 2:
+				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN operator o ON o.opno = b.opno WHERE operator LIKE ?"); 
+				statement.setString(1,input);
+				break;
+
+			case 3:
+				statement = connection.prepareStatement("SELECT * FROM buses WHERE fleetno = ?"); 
+				statement.setString(1,input);
+				break;
+
+			case 4:
+				statement = connection.prepareStatement("SELECT * FROM buses WHERE bustype = '?'"); 
+				int type = Integer.parseInt(input);
+				switch(type) { // 1 = Seated, 2 = Sleeper
+					case 1: statement.setString(1, "Seated"); break;
+					case 2: statement.setString(1, "Sleeper"); break;
+				}
+				break;
+			case 5:
+				statement = connection.prepareStatement("SELECT * FROM buses WHERE busstat = '?'"); 
+				int status = Integer.parseInt(input);
+				switch(status) { // 1 = Active, 2 = Maintenance, 3 = Retired
+					case 1: statement.setString(1, "Active"); break;
+					case 2: statement.setString(1, "Maintenance"); break;
+					case 3: statement.setString(1, "Retired"); break;
+				}
+				break;
+			case 0:
+				statement = connection.prepareStatement("SELECT * FROM buses");
+		}
+		ResultSet result = statement.executeQuery();
+		ArrayList<Buses> buses = new ArrayList<Buses>();
+
+		// Convert to arraylist
+		while (result.next()) {
+			String plateno = result.getString("plateno");
+			String opno = result.getString("opno");
+			String fleetno = result.getString("fleetno");
+			String bustype = result.getString("bustype");
+			int capacity = result.getInt("capacity");
+			String busstat = result.getString("busstat");
+			
+			buses.add(new Buses(plateno,opno,fleetno,bustype,capacity,busstat));
+		}
+		
+
+		statement.close();
+		return buses;
+	}
+
+	public static ArrayList<Buses> getmatchesWithSubtables(
+		String input,
+		int choice
+	) throws SQLException {
+		PreparedStatement statement = null;
+
+		// Determine the matching condition
+		// 0: Get All
+		// 1: Search via plateno
+		// 2: Search via opno
+		// 3: Search via fleetno
+		// 4: Search via bustype
+		// 5: Search via status
 		switch (choice) {
 			case 1:
 				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN seated s ON b.plateno = s.plateno LEFT JOIN sleeper sl ON b.plateno = sl.plateno WHERE plateno = ?"); 
@@ -142,7 +217,7 @@ public class BusesDAO {
 					case 1: statement.setString(1, "Seated"); break;
 					case 2: statement.setString(1, "Sleeper"); break;
 				}
-
+				break;
 			case 5:
 				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN seated s ON b.plateno = s.plateno LEFT JOIN sleeper sl ON b.plateno = sl.plateno WHERE busstat = '?'"); 
 				int status = Integer.parseInt(input);
@@ -151,6 +226,9 @@ public class BusesDAO {
 					case 2: statement.setString(1, "Maintenance"); break;
 					case 3: statement.setString(1, "Retired"); break;
 				}
+				break;
+			case 0:
+				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN seated s ON b.plateno = s.plateno LEFT JOIN sleeper sl ON b.plateno = sl.plateno"); 
 		}
 		ResultSet result = statement.executeQuery();
 		ArrayList<Buses> buses = new ArrayList<Buses>();
@@ -182,6 +260,49 @@ public class BusesDAO {
 
 		statement.close();
 		return buses;
+	}
+
+	public static Buses getSubtable(
+		Buses bus
+	) throws SQLException {
+		PreparedStatement statement = null;
+
+		// Determine the matching condition
+		// 0: Get All
+		// 1: Search via plateno
+		// 2: Search via opno
+		// 3: Search via fleetno
+		// 4: Search via bustype
+		// 5: Search via status
+		switch (bus.getbustype()) {
+			case "Seated":
+				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN seated s ON b.plateno = s.plateno WHERE plateno = ?"); 
+				statement.setString(1,bus.getPlateno());
+				break;
+
+			case "Sleeper":
+				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN sleeper sl ON b.plateno = sl.plateno WHERE plateno = ?"); 
+				statement.setString(1,bus.getPlateno());
+				break;
+		}
+
+		ResultSet result = statement.executeQuery();
+
+		while (result.next()) {
+			
+			switch (bus.getbustype()) {
+				default: case "Seated":
+					bus.setPitchcm(result.getDouble("pitchcm"));
+					bus.setRecldeg(result.getDouble("recldeg"));
+					break;
+				case "Sleeper":
+					bus.setBerthlen(result.getDouble("berthlen"));
+					bus.setBerthwid(result.getDouble("berthwid"));
+			}
+		}
+
+		statement.close();
+		return bus;
 	}
 
 	public static int update(String input, String plateno, int choice, int categoryMode) throws SQLException {

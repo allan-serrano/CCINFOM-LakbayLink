@@ -31,7 +31,10 @@ public class BusesRecord {
                     register();
                     break;
                 case 2: 
-                    ArrayList<Buses> bus = search();
+                    Buses bus = getBuses();
+                    Buses.displayInfoHeader();
+                    bus.displayBusInfo();
+                    
                     break;
                 case 3:
                     update();
@@ -111,10 +114,10 @@ public class BusesRecord {
                 return null;
             }
             else {
-                Buses.displayInfoHeader();
+                Buses.displaySimplifiedHeader();
                 for (int i = 0;i<busList.size();i++) {
                     System.out.printf("[%3d] ",i+1);
-                    busList.get(i).displayBusInfo();
+                    busList.get(i).displaySimpleInfo();
                 }
                 System.out.printf("[%3d] Cancel\n",0);
 
@@ -289,6 +292,7 @@ public class BusesRecord {
                 case 1: 
                     System.out.print("Search Plate Number: ");
                     String plateno = input.nextLine();
+                    buses = BusesDAO.getmatches(plateno, choice);
                     run = false;
                     break;
 

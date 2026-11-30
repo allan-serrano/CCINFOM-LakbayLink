@@ -35,6 +35,16 @@ public class Buses {
         }
 		
 	}
+
+	public Buses(String plateno, String opno, String fleetno, String bustype, int capacity, String busstat) {
+		this.plateno = plateno;
+		this.opno = opno;
+		this.fleetno = fleetno;
+		this.bustype = bustype;
+		this.capacity = capacity;
+		this.busstat = busstat;
+		
+	}
 	
 	public String getPlateno() {return plateno;}
 	public String getOpno() {return opno;}
@@ -58,6 +68,11 @@ public class Buses {
 	public static void displayInfoHeader() {
 		System.out.printf("%-10s | %-10s | %-10s | %-10s | %-5s | %-10s |%-8s|%-8s|%-8s|%-8s| \n", "plateno", "opno", "fleetno", "Type", "cap", "busstat", "pitchcm", "recldeg", "berthlen", "berthwid");
 	}
+
+	public static void displaySimplifiedHeader() {
+		System.out.printf("%-10s | %-10s | %-10s | %-10s | %-5s | %-10s |%-8s|%-8s|%-8s|%-8s| \n", "plateno", "opno", "fleetno", "Type", "cap", "busstat", "pitchcm", "recldeg", "berthlen", "berthwid");
+	}
+
 	public static void previewBusInfo(String plateno, String opno, String fleetno, int bustype, int capacity, int busstat, double info1, double info2) {
 		String status, type;
 		switch(bustype) { // 1 = Seated, 2 = Sleeper
@@ -75,6 +90,12 @@ public class Buses {
 	}
 
 	public void displayBusInfo() {
+		System.out.printf("%-10s | %-10s | %-10s | %s-10 | %-5d | %-10s | ", plateno, opno, fleetno, bustype, capacity, busstat);
+		if (this.bustype.equals("Seated") || this.bustype.equals("seated")) System.out.printf("%-6.2f | %-6.2f | %-6.2s | %-6.2s \n", pitchcm, recldeg, "NULL", "NULL");
+		if (this.bustype.equals("Sleeper") || this.bustype.equals("sleeper")) System.out.printf("%-6.2s | %-6.2s | %-6.2f | f-6.2f \n", "NULL", "NULL", berthlen, berthwid);
+	}
+
+	public void displaySimpleInfo() {
 		System.out.printf("%-10s | %-10s | %-10s | %s-10 | %-5d | %-10s | ", plateno, opno, fleetno, bustype, capacity, busstat);
 		if (this.bustype.equals("Seated") || this.bustype.equals("seated")) System.out.printf("%-6.2f | %-6.2f | %-6.2s | %-6.2s \n", pitchcm, recldeg, "NULL", "NULL");
 		if (this.bustype.equals("Sleeper") || this.bustype.equals("sleeper")) System.out.printf("%-6.2s | %-6.2s | %-6.2f | f-6.2f \n", "NULL", "NULL", berthlen, berthwid);

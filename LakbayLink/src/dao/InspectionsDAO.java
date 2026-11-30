@@ -101,49 +101,43 @@ public class InspectionsDAO {
 		PreparedStatement statement = null;
 
 		// Determine the matching condition
+		// 0: Get All
 		// 1: Search via checkno
 		// 2: Search via plateno
 		// 3: Search via checker
 		// 4: Search via result
 		// 5: Search via checkdate BETWEEN
-		// 6: Search via checkdate ON OR BEFORE
-		// 7: Search via checkdate ON OR AFTER
 		switch (choice) {
 			case 1:
-				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkno = ?"); 
+				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkno = ? ORDER BY checkdt DESC, checkno"); 
 				statement.setString(1,input);
 				break;
 
 			case 2:
-				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE plateno = ?"); 
+				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE plateno = ? ORDER BY checkdt DESC, checkno"); 
 				statement.setString(1,input);
 				break;
 
 			case 3:
-				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checker LIKE ?"); 
+				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checker LIKE ? ORDER BY checkdt DESC, checkno"); 
 				statement.setString(1,"%" + input + "%");
 				break;
 			case 4:
-				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE result = ?"); 
+				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE result = ? ORDER BY checkdt DESC, checkno"); 
 				switch(Integer.parseInt(input)) { // 1: Fail, 2: Pass
 					case 1: statement.setString(1, "Fail"); break;
 					case 2: statement.setString(1, "Pass"); break;
 				}
 				break;
 			case 5:
-				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkdt >= ? AND checkdt <= ?"); 
+				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkdt >= ? AND checkdt <= ? ORDER BY checkdt DESC, checkno"); 
 				statement.setTimestamp(1,Timestamp.valueOf(input));
 				statement.setTimestamp(2,Timestamp.valueOf(input2));
 				break;
-
-			case 6:
-				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkdt <= ?"); 
+			case 0:
+				statement = connection.prepareStatement("SELECT * FROM sleeperchecks ORDER BY checkdt DESC, checkno"); 
 				statement.setTimestamp(1,Timestamp.valueOf(input));
-				break;
-
-			case 7:
-				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkdt >= ?"); 
-				statement.setTimestamp(1,Timestamp.valueOf(input));
+				statement.setTimestamp(2,Timestamp.valueOf(input2));
 				break;
 		}
 		ResultSet results = statement.executeQuery();
@@ -175,19 +169,19 @@ public class InspectionsDAO {
 		// 4: Update notes
 		switch (choice) {
 			case 1:
-				statement = connection.prepareStatement("UPDATE sleepercheck SET checkdt = ? WHERE checkno = ?;"); 
+				statement = connection.prepareStatement("UPDATE sleepercheck SET checkdt = ? WHERE checkno = ?"); 
 				statement.setTimestamp(1,Timestamp.valueOf(input));
 				statement.setString(2,checkno);
 				break;
 
 			case 2:
-				statement = connection.prepareStatement("UPDATE sleepercheck SET checker = ? WHERE checkno = ?;"); 
+				statement = connection.prepareStatement("UPDATE sleepercheck SET checker = ? WHERE checkno = ?"); 
 				statement.setString(1,input);
 				statement.setString(2,checkno);
 				break;
 
 			case 3:
-				statement = connection.prepareStatement("UPDATE sleepercheck SET result = ? WHERE checkno = ?;"); 
+				statement = connection.prepareStatement("UPDATE sleepercheck SET result = ? WHERE checkno = ?"); 
 				switch (Integer.parseInt(input)) {
 					// 0: Fail, 1: Pass
 					case 0: statement.setString(1,"Fail");
@@ -197,7 +191,7 @@ public class InspectionsDAO {
 				break;
 
 			case 4:
-				statement = connection.prepareStatement("UPDATE sleepercheck SET notes = ? WHERE checkno = ?;"); 
+				statement = connection.prepareStatement("UPDATE sleepercheck SET notes = ? WHERE checkno = ?"); 
 				statement.setString(1,input);
 				statement.setString(2,checkno);
 				break;

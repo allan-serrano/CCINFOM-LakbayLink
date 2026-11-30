@@ -15,7 +15,6 @@ import java.util.Scanner;
 public class CollectionReport {
 	private static Scanner scan = new Scanner(System.in);
 
-	// menu number n maps to PAY_METHODS[n - 1]; these are the ENUM values in bookings.paymeth
 	private static final String[] PAY_METHODS = {"Cash", "GCash", "Card"};
 
 	private static final String OPERATOR_FORMAT = "%5s  %-8s  %-40s%n";

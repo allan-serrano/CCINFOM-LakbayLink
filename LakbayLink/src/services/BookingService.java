@@ -82,7 +82,6 @@ public class BookingService {
 		}
 	}
  
-	// turns a database error into a readable message (duplicate seat, passenger or receipt)
 	private static String describeConflict(SQLException e) {
 		String msg = e.getMessage() == null ? "" : e.getMessage();
 		if (msg.contains("uq_booking_active_seat")) return "[!] That seat is already taken by another booking.";
@@ -288,11 +287,11 @@ public class BookingService {
 		}
 		String scheduledNo = scheduled.getStatusno();
  
-		// 1. passenger (existing records only)
+		// passenger (existing records only)
 		Passengers passenger = selectPassenger();
 		if (passenger == null) return;
  
-		// 2. trip
+		// trip
 		Trips trip = selectTrip(scheduledNo);
 		if (trip == null) return;
  
@@ -301,7 +300,7 @@ public class BookingService {
 			return;
 		}
  
-		// 3. seat
+		//  seat
 		int capacity = capacityOf(trip.getPlateno());
 		if (capacity < 1) {
 			System.out.println("\n[!] The capacity of this trip's vehicle could not be determined.");
@@ -318,7 +317,7 @@ public class BookingService {
 			return;
 		}
  
-		// 4. review and confirm
+		
 		System.out.println("\nReservation Summary\n"
 						+ "\nPassenger   : " + passenger.getPassno() + " - " + passenger.getFullname()
 						+ "\nTrip        : " + trip.getTripno() + " (departs " + trip.getDeparts().format(DT) + ")"
@@ -329,7 +328,6 @@ public class BookingService {
 			return;
 		}
  
-		// 5. repeat every check at save time
 		ArrayList<Trips> recheck = bookableTrips(trip.getTripno(), scheduledNo);
 		if (recheck.isEmpty()) {
 			System.out.println("\n[!] This trip is no longer available for booking.");
@@ -421,12 +419,11 @@ public class BookingService {
 		return selected;
 	}
  
-	// menu option: search and review a booking
 	public static void searchOnly() throws SQLException {
 		findBooking();
 	}
  
-	// search loop used by every feature that needs one booking; returns null if the user gives up
+	// search loop, returns null if the user gives up
 	private static BookingListRow findBooking() throws SQLException {
 		while (true) {
 			try {
@@ -436,10 +433,6 @@ public class BookingService {
 			}
 		}
 	}
- 
-	// ------------------------------------------------------------------
-	// update (seat correction, fare correction)
-	// ------------------------------------------------------------------
  
 	// returns null when left empty
 	private static BigDecimal readFare() {
@@ -562,10 +555,6 @@ public class BookingService {
 		}
 	}
  
-	// ------------------------------------------------------------------
-	// payment
-	// ------------------------------------------------------------------
- 
 	public static void payment() throws SQLException {
 		System.out.println("\n=============="
 						+ "\nRECORD PAYMENT"
@@ -614,10 +603,6 @@ public class BookingService {
 			System.out.println("\n" + describeConflict(e));
 		}
 	}
- 
-	// ------------------------------------------------------------------
-	// cancellation and deletion
-	// ------------------------------------------------------------------
  
 	public static void cancellation() throws SQLException {
 		System.out.println("\n============"

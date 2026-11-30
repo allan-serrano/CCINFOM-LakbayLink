@@ -3,10 +3,12 @@ package models;
 public class Buses {
 	private String plateno;
 	private String opno;
+	private String operatorname;
 	private String fleetno;
 	private String bustype;
 	private int capacity;
 	private String busstat;
+	private int assignments;
 
     private double pitchcm;
     private double recldeg;
@@ -43,6 +45,15 @@ public class Buses {
 		this.bustype = bustype;
 		this.capacity = capacity;
 		this.busstat = busstat;
+		
+	}
+
+	public Buses(String plateno, String opno, String bustype, int capacity, int assignments) {
+		this.plateno = plateno;
+		this.operatorname = opno;
+		this.bustype = bustype;
+		this.capacity = capacity;
+		this.assignments = assignments;
 		
 	}
 	
@@ -123,6 +134,12 @@ public class Buses {
 	}
     public void setBerthwid(double berthwid) throws NullPointerException {
 		this.berthwid = berthwid;
+	}
+	public int getAssignements() throws NullPointerException {
+		return this.assignments;
+	}
+	public String getOperatorName() throws NullPointerException {
+		return this.operatorname;
 	}
 }
 

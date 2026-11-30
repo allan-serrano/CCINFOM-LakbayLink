@@ -591,11 +591,11 @@ public class BusesRecord {
     public static void fleetTripSummary() throws SQLException {
         String select;
 
-        Buses bus = getBuses();
-        if (bus == null) {
-            return;
-        }
         boolean run = true;
+
+        while (run) {
+
+        }
 
         // TODO: Start and End Dates
         // TODO: May select a specific operator or ALL

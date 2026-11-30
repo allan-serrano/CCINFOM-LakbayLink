@@ -3,11 +3,13 @@ package dao;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.sql.Connection;
 import java.util.ArrayList;
 
 import database.DBConnection;
 import models.Buses;
+import models.Passengers;
 
 public class BusesDAO {
 	private static Connection connection = null;
@@ -33,6 +35,7 @@ public class BusesDAO {
 		
 		return total;
 	}
+
 
 	public static int insert(
 		String plateno, 
@@ -83,6 +86,7 @@ public class BusesDAO {
 		return res;
 	}
 
+
 	public static int insertSubTable(
 		String plateno,
 		int bustype, 
@@ -111,6 +115,65 @@ public class BusesDAO {
 
 		return res;
 	}
+
+	public static ArrayList<Buses> fleetSummaryReport(LocalDate start, LocalDate end, String operatorname, int category, int minimum) throws SQLException {
+		PreparedStatement statement;
+		String sql = 
+			  "SELECT b.*, op.opname, COUNT(t.tripno) AS assignments "
+		      + "FROM buses b LEFT JOIN operators op"
+			  +						"ON b.opno = op.opno"
+			  + 					"LEFT JOIN trips t "
+		      +                 	"ON b.tripno = t.tripno "
+			  +						"AND tripstatno IN ('TS-01','TS-02','TS-03','TS-04')"
+		      +                 	"AND DATE(t.departs) >= ? "
+		      +                 	"AND DATE(t.departs) <= ? "
+		      + "GROUP BY b.plateno ";
+		if (operatorname != null) {
+			sql = sql + "WHERE op.opname LIKE ? ";
+		}
+		if (category > 0) {
+			sql = sql + "WHERE b.bustype = ? ";
+		}
+		    sql = sql + "ORDER BY op.opname, assignments DESC, p.plateno";
+
+
+
+		statement = connection.prepareStatement(sql);
+		
+		int counter = 2;
+		statement.setObject(1, start);
+		statement.setObject(2, end);
+		if (operatorname != null) {
+			counter++;
+			statement.setObject(counter, "%" + operatorname + "%");
+		}
+		if (category > 0) {
+			counter++;
+			String str = null;
+			switch (category) {
+				case 1: str = "Seated"; break;
+				case 2: str = "Sleeper"; break;
+			}
+			statement.setString(counter, str);
+		}
+		
+		ResultSet results = statement.executeQuery();
+		
+		ArrayList<Buses> buses = new ArrayList<Buses>();
+		while(results.next()) {
+			String plateno = results.getString("plateno");
+			String operator = results.getString("opname");
+			String bustype = results.getString("bustype");
+			int capacity = results.getInt("capacity");
+			int assignments = results.getInt("assignments");
+			
+			if (assignments >= minimum) buses.add(new Buses(plateno,operator,bustype,capacity,assignments));
+		}
+		
+		statement.close();
+		return buses;
+	}
+
 
 	public static ArrayList<Buses> getmatches(
 		String input,
@@ -180,6 +243,7 @@ public class BusesDAO {
 		statement.close();
 		return buses;
 	}
+
 
 	public static ArrayList<Buses> getmatchesWithSubtables(
 		String input,
@@ -262,6 +326,7 @@ public class BusesDAO {
 		return buses;
 	}
 
+
 	public static Buses getSubtable(
 		Buses bus
 	) throws SQLException {
@@ -304,6 +369,7 @@ public class BusesDAO {
 		statement.close();
 		return bus;
 	}
+
 
 	public static int update(String input, String plateno, int choice, int categoryMode) throws SQLException {
 		PreparedStatement statement = null;
@@ -364,6 +430,7 @@ public class BusesDAO {
 		statement.close();
 		return result;
 	}
+
 
 	public static int delete(String plateno, int choice) throws SQLException {
 		PreparedStatement statement = null;

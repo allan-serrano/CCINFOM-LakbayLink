@@ -91,6 +91,10 @@ public class Buses {
 		System.out.printf("%-10s | %-10s | %-10s \n", "plateno", "opno", "fleetno");
 	}
 
+	public static void displayReportHeader() {
+		System.out.printf("%-10s | %-10s | %-10s |%-8s| %s \n", "Plateno", "Operator", "Category", "Capacity", "Assignments");
+	}
+
 	public static void previewBusInfo(String plateno, String opno, String fleetno, int bustype, int capacity, int busstat, double info1, double info2) {
 		String status, type;
 		switch(bustype) { // 1 = Seated, 2 = Sleeper
@@ -115,6 +119,10 @@ public class Buses {
 
 	public void displaySimpleInfo() {
 		System.out.printf("%-10s | %-10s | %-10s\n", plateno, opno, fleetno);
+	}
+
+	public void displayReportInfo() {
+		System.out.printf("%-10s | %-10s | %-10s | %-6d | %d \n", plateno, operatorname, bustype, capacity, assignments);
 	}
 
 	public void setPlateno(String plateno) {this.plateno = plateno;}

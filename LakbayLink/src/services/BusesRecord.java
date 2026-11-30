@@ -4,6 +4,8 @@ import dao.*;
 
 import java.util.*;
 import java.sql.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 public class BusesRecord {
     private static Scanner input = new Scanner(System.in);
@@ -43,7 +45,8 @@ public class BusesRecord {
                     delete();
                     break;
                 case 5:
-                    
+                    report2();
+                    break;
                 case 0:
                     run = false;
                     break;
@@ -575,7 +578,7 @@ public class BusesRecord {
         while (true) {
             Buses.displayInfoHeader(bus.getbustype());
             bus.displayBusInfo();
-            System.out.print("Will you delete this bus? (Y/N): ");
+            System.out.println("Will you delete this bus? (Y/N): ");
             select = input.nextLine().toUpperCase();
             if (select.equals("Y")) {
                 int result = BusesDAO.delete(bus.getPlateno(),1);
@@ -588,21 +591,247 @@ public class BusesRecord {
         }
     }
 
-    public static void fleetTripSummary() throws SQLException {
+    public static ArrayList<Buses> fleetTripSummary() throws SQLException, DateTimeParseException {
         String select;
 
         boolean run = true;
+        LocalDate startDate = null;
+        LocalDate endDate = null;
+        String operatorname = null;
+        int busCategory = 0;
+        int minimum = -1;
+        int choice = 0;
+        String date;
+        ArrayList<Buses> buses = new ArrayList<Buses>();
 
-        while (run) {
-
+        boolean validity = false;
+        while (!validity) {
+            System.out.print("Input Start Date (yyyy-mm-dd): ");
+            date = input.nextLine();
+            try {
+                startDate = Inspections.getLocalDate(date);
+            } catch (DateTimeParseException e) {
+                 System.out.println("\nInvalid input.\n");
+            }
+            
+            if (startDate != null) {
+                validity = true;
+            }
+            if (validity == false) while (true) {
+                System.out.print("Try Again? (Y/N): ");
+                select = input.nextLine().toUpperCase();
+                if (select.equals("Y")) {
+                    break;
+                }
+                else if (select.equals("N"))
+                    return null;
+                else System.out.println("Invalid input! Please try again.");
+            }
         }
 
-        // TODO: Start and End Dates
-        // TODO: May select a specific operator or ALL
-        // TODO: A Specific vehicle category or ALL
-        // TODO: Considers Scheduled, Departed and Completed Trips
+        validity = false;
+        while (!validity) {
+            System.out.print("Input End Date (yyyy-mm-dd): ");
+            date = input.nextLine();
+            try {
+                endDate = Inspections.getLocalDate(date);
+            } catch (DateTimeParseException e) {
+                 System.out.println("\nInvalid input.\n");
+            }
+            
+            if (endDate != null) {
+                validity = true;
+            }
+            if (validity == false) while (true) {
+                System.out.print("Try Again? (Y/N): ");
+                select = input.nextLine().toUpperCase();
+                if (select.equals("Y")) {
+                    break;
+                }
+                else if (select.equals("N"))
+                    return null;
+                else System.out.println("Invalid input! Please try again.");
+            }
+        }
 
-        // TODO: Filter based on count, blank = no min.
+        // Start and End Dates
+        // May select a specific operator or ALL
+        // A Specific vehicle category or ALL
+        // Considers Scheduled, Departed and Completed Trips
+
+        // Filter based on count, blank = no min.
         // sort by Operator, trip count, Registration plate.
+        while (run) {
+            System.out.println("Additional Search Filters");
+            System.out.printf("[1] Start Date ");
+            System.out.printf(": %s", Inspections.convertTimeToString(startDate));
+            System.out.printf("\n");
+            System.out.printf("[2] End Date ");
+            System.out.printf(": %s", Inspections.convertTimeToString(endDate));
+            System.out.printf("\n");
+            System.out.printf("[3] Operator ");
+            if (operatorname != null) {
+                System.out.printf(": %s", operatorname);
+            }
+            System.out.printf("\n");
+            System.out.printf("[4] Bus Category ");
+            if (busCategory > 0) {
+                switch (busCategory) {
+                    case 1: System.out.printf(": %s", "Seated");
+                    case 2: System.out.printf(": %s", "Sleeper");
+                    default: System.out.printf(": %s", "Error!");
+                }
+            }
+            System.out.printf("\n");
+            System.out.printf("[5] Minimum ");
+            if (minimum >= 0) {
+                System.out.printf(": %d", minimum);
+            }
+            System.out.printf("\n");
+            System.out.println("[6] Search ");
+            System.out.println("[0] Exit Search Menu ");
+            System.out.println("Input choice: ");
+
+            choice = Integer.parseInt(input.nextLine());
+            switch (choice) {
+                case 1:
+                    validity = false;
+                    while (!validity) {
+                        System.out.print("Input Start Date (yyyy-mm-dd): ");
+                        date = input.nextLine();
+                        try {
+                            startDate = Inspections.getLocalDate(date);
+                        } catch (DateTimeParseException e) {
+                            System.out.println("\nInvalid input.\n");
+                        }
+                        if (startDate != null) {
+                            validity = true;
+                        }
+                    }
+                    break;
+
+                case 2:
+                    validity = false;
+                    while (!validity) {
+                        System.out.print("Input End Date (yyyy-mm-dd): ");
+                        date = input.nextLine();
+                        try {
+                            endDate = Inspections.getLocalDate(date);
+                        } catch (DateTimeParseException e) {
+                            System.out.println("\nInvalid input.\n");
+                        }
+                        
+                        if (endDate != null) {
+                            validity = true;
+                        }
+                    }
+                    break;
+                case 3:
+                    while (true) {
+                        System.out.println("Will you add an operator? (Y/N): ");
+                        select = input.nextLine().toUpperCase();
+                        if (select.equals("Y")) {
+                            operatorname = input.nextLine();
+                            break;
+                        }
+                        else if (select.equals("N"))
+                            operatorname = null;
+                            break;
+                    }
+                    break;
+                case 4:
+                    validity = false;
+                    while (validity == false) {
+                        System.out.println("Filter by Bus Type: ");
+                        System.out.println("[1] Seated ");
+                        System.out.println("[2] Sleeper ");
+                        System.out.println("[0] None ");
+                        System.out.print("Select option: ");
+                        String option = input.nextLine();
+                        switch (Integer.parseInt(option)) {
+                            case 1: case 2: case 0:
+                                busCategory = Integer.parseInt(option);
+                                validity = true;
+                                break;
+                            default:
+                                System.out.println("Invalid input, please try again.");
+                                break;
+                        }
+                    } 
+                    break;
+                case 5:
+                    System.out.println("Input a minimum value: ");
+                    minimum = Integer.parseInt(input.nextLine());
+                    break;
+                case 6:
+                    run = false;
+                    break;
+                case 0:
+                    run = false;
+                    break;
+                default:
+                    System.out.println("Invalid input;");
+                    break;
+            }
+            
+        }
+
+        if (choice == 0) {
+            return null;
+        }
+
+        buses = BusesDAO.fleetSummaryReport(startDate, endDate, operatorname, busCategory, minimum);
+
+        return buses;
+    }
+
+    public static Buses report2() throws SQLException, DateTimeParseException{
+        String select;
+        int busSelect;
+        boolean validity = false;
+
+        Buses bus = null;
+
+        // get Bus
+        do {
+            ArrayList<Buses> busList = fleetTripSummary();
+            if (busList.size() == 0) {
+                System.out.println("No buses found!");
+                return null;
+            }
+            else {
+                Buses.displayReportHeader();
+                for (int i = 0;i<busList.size();i++) {
+                    System.out.printf("[%3d] ",i+1);
+                    busList.get(i).displayReportInfo();
+                }
+                System.out.printf("[%3d] Cancel\n",0);
+
+                busSelect = Integer.parseInt(input.nextLine());
+                if (busSelect <= 0) {
+                    bus = null;
+                }
+
+                else bus = busList.get(busSelect-1);
+                // if we have a bus, continue
+                if (bus != null) {
+                    validity = true;
+                }
+                else {
+                    System.out.println("No buses selected");
+                    while (true) {
+                        System.out.print("Try Again? (Y/N): ");
+                        select = input.nextLine().toUpperCase();
+                        if (select.equals("Y")) {
+                            break;
+                        }
+                        else if (select.equals("N"))
+                            return null;
+                        else System.out.println("Invalid input! Please try again.");
+                    }
+                }
+            }
+        } while (validity == false);
+        return bus;
     }
 }

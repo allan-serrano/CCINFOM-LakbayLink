@@ -1,18 +1,18 @@
 package models;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 public class Inspections {
 	private String checkno;
 	private String plateno;
-	private LocalDateTime checkdt;
+	private LocalDate checkdt;
 	private String checker;
 	private String result;
 	private String notes;
 	
 	
-	public Inspections(String checkno, String plateno, LocalDateTime checkdt, String checker, String result, String notes) {
+	public Inspections(String checkno, String plateno, LocalDate checkdt, String checker, String result, String notes) {
 		this.checkno = checkno;
 		this.plateno = plateno;
 		this.checkdt = checkdt;
@@ -23,23 +23,23 @@ public class Inspections {
 	
 	public String getCheckno() {return checkno;}
 	public String getPlateno() {return plateno;}
-	public LocalDateTime getCheckDate() {return checkdt;}
+	public LocalDate getCheckDate() {return checkdt;}
 	public String getChecker() {return checker;}
 	public String getResult() {return result;}
 	public String getNotes() {return notes;}
 
-	public static String convertTimeToString(LocalDateTime currTime) {
+	public static String convertTimeToString(LocalDate currTime) {
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		String dateString = currTime.format(formatter);
 		return dateString;
 	}
 
-	public static LocalDateTime getLocalDateTime(String input) {
+	public static LocalDate getLocalDate(String input) throws DateTimeParseException {
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-		LocalDateTime localDate = null;
+		LocalDate localDate = null;
 
 		try {
-			localDate = LocalDateTime.parse(input.trim(),formatter);
+			localDate = LocalDate.parse(input.trim(),formatter);
 		} catch (DateTimeParseException e) {
 			System.out.println("Invalid format! Example: 2026-11-29 17:45");
 		}
@@ -50,7 +50,7 @@ public class Inspections {
 	public static void displayInfoHeader() {
 		System.out.printf("%-12s | %-12s | %-10s | %-30s | %-4s | %s \n", "checkno", "plateno", "checkdt", "checker", "result", "notes");
 	}
-	public static void previewBusInfo(String checkno, String plateno, LocalDateTime checkdt, String checker, int result, String notes) {
+	public static void previewBusInfo(String checkno, String plateno, LocalDate checkdt, String checker, int result, String notes) {
 		String res;
 		switch (result) {
 			default: case 0: res = "Fail"; break;

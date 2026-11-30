@@ -53,7 +53,7 @@ public class InspectionsDAO {
 
 	public static int insert(
 		String plateno, 
-		LocalDateTime checkdt, 
+		LocalDate checkdt, 
 		String checker, 
 		int result, 
 		String notes
@@ -65,7 +65,7 @@ public class InspectionsDAO {
 			statement = connection.prepareStatement("INSERT INTO sleeperchecks(checkno, plateno, checkdt, checker, result, notes) VALUES (?, ?, ?, ?, ?, ?)");
 			statement.setString(1, generateID());
 			statement.setString(2, plateno);
-			statement.setTimestamp(3, Timestamp.valueOf(checkdt));
+			statement.setObject(3, checkdt);
 			statement.setString(4, checker);
 			switch(result) { // 0 = Fail, 1 = Pass
 				case 0: statement.setString(5, "Fail"); break;
@@ -77,7 +77,7 @@ public class InspectionsDAO {
 			statement = connection.prepareStatement("INSERT INTO sleeperchecks(checkno, plateno, checkdt, checker, result, notes) VALUES (?, ?, ?, ?, ?)");
 			statement.setString(1, generateID());
 			statement.setString(2, plateno);
-			statement.setTimestamp(3, Timestamp.valueOf(checkdt));
+			statement.setObject(3, checkdt);
 			statement.setString(4, checker);
 			switch(result) { // 1 = Fail, 2 = Pass
 				case 0: statement.setString(5, "Fail"); break;
@@ -147,7 +147,7 @@ public class InspectionsDAO {
 		while (results.next()) {
 			String checkno = results.getString("checkno");
 			String plateno = results.getString("plateno");
-			LocalDateTime checkdt = results.getTimestamp("checkdt").toLocalDateTime();
+			LocalDate checkdt = results.getObject("checkdt",LocalDate.class);
 			String checker = results.getString("checker");
 			String result = results.getString("result");
 			String note = results.getString("note");

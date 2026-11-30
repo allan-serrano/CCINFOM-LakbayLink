@@ -5,7 +5,8 @@ import services.*;
 
 import java.util.*;
 import java.sql.*;
-import java.time.LocalDateTime;
+import java.time.*;
+import java.time.format.DateTimeParseException;
 
 public class SleeperChecksRecord {
     private static Scanner input = new Scanner(System.in);
@@ -166,11 +167,16 @@ public class SleeperChecksRecord {
         }
 
         validity = false;
-        LocalDateTime checkdt = null;
+        LocalDate checkdt = null;
         while (!validity) {
             System.out.print("Inspection Date (yyyy-mm-dd): ");
             String date = input.nextLine();
-            checkdt = Inspections.getLocalDateTime(date);
+            try {
+                checkdt = Inspections.getLocalDate(date);
+            } catch (DateTimeParseException e) {
+                 System.out.println("\nInvalid input.\n");
+            }
+            
             if (checkdt != null) {
                 validity = true;
             }
@@ -283,8 +289,8 @@ public class SleeperChecksRecord {
         ArrayList<Inspections> checks = new ArrayList<Inspections>();
         boolean validity = false;
         boolean goback = false;
-        LocalDateTime checkdt;
-        LocalDateTime checkdt2;
+        LocalDate checkdt;
+        LocalDate checkdt2;
 
         boolean run = true;
         while (run) {
@@ -349,7 +355,7 @@ public class SleeperChecksRecord {
                     while (!validity) {
                         System.out.print("From (yyyy-mm-dd): ");
                         String date = input.nextLine();
-                        checkdt = Inspections.getLocalDateTime(date);
+                        checkdt = Inspections.getLocalDate(date);
                         if (checkdt != null) {
                             validity = true;
                         }
@@ -371,7 +377,7 @@ public class SleeperChecksRecord {
                     while (!validity) {
                         System.out.print("To (yyyy-mm-dd): ");
                         String date = input.nextLine();
-                        checkdt2 = Inspections.getLocalDateTime(date);
+                        checkdt2 = Inspections.getLocalDate(date);
                         if (checkdt2 != null) {
                             validity = true;
                         }
@@ -440,11 +446,11 @@ public class SleeperChecksRecord {
             search();
             switch (choice) {
                 case 1: // Update category
-                    LocalDateTime checkdt = null;
+                    LocalDate checkdt = null;
                     while (!validity) {
                         System.out.print("Inspection Date (yyyy-mm-dd): ");
                         String date = input.nextLine();
-                        checkdt = Inspections.getLocalDateTime(date);
+                        checkdt = Inspections.getLocalDate(date);
                         if (checkdt != null) {
                             validity = true;
                             new_input = Inspections.convertTimeToString(checkdt);

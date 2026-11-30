@@ -434,7 +434,10 @@ public class PassengerRecords {
         while(true) {
         	System.out.print("Enter minimum booking count threshold: ");
         	try {
-        		minThreshold = Integer.parseInt(scan.nextLine());
+        		String input = scan.nextLine();
+        		
+        		if(input.isEmpty()) minThreshold = 0;
+        		else Integer.parseInt(scan.nextLine());
         		
         		if (minThreshold < 0) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
         		break;
@@ -448,6 +451,7 @@ public class PassengerRecords {
         					+ "\nStart Date: " + startDate
         					+ "\nEnd Date: " + endDate
         					+ "\nMinimum Threshold: " + minThreshold);
+        System.out.println();
         
         ArrayList<Passengers> passengers = PassengersDAO.retrieveReport1(startDate, endDate, minThreshold);
 	

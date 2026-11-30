@@ -26,51 +26,37 @@ public class TripsDAO{
         rs.getBigDecimal("fare"),
         rs.getString("tripstatno"));
     }  
-    /**
-    Function to create the next trip no upon creating
-    The SQL will get the highest valued trip no by getting the string, separating the letters, and getting the numbers
-    
-    @return a String of the next value to be used
-    */
-    public static String nextTripNo() throws SQLException{
+
+	
+	public static String nextTripNo() throws SQLException {
         String sql = """
-            SELECT COALESCE(MAX(CAST(SUBSTRING(tripno, 5) AS UNSIGNED)),0) AS recent
+            SELECT COALESCE(MAX(CAST(SUBSTRING(tripno, 5) AS UNSIGNED)), 0) AS recent
             FROM trips
             WHERE tripno LIKE 'TRP-%'
             """;
-        try(PreparedStatement ps = connection.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery()){
-            
-            //Checks if there is a previous record(if the current record is not the first)
-            int recent = rs.getInt("recent");
-            
-            return String.format("TRP-&05d", recent);
-        }
-    }
-    
-    public static Trips getTripByNo(String tripNo) throws SQLException {
-        String sql =
-                """
-                                SELECT t*,
-                                FROM trips
-                                WHERE tripno = ?;
-                                """;
-        PreparedStatement ps = connection.prepareStatement(sql);
-        
-        ps.setString(1, tripNo);
-        try (ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = getConn().prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            int next = 1;
             if (rs.next()) {
-                Trips trip = new Trips(
-                        rs.getString("tripno"),
-                        rs.getString("plateno"),
-                        rs.getString("orgcode"),
-                        rs.getString("dstcode"),
-                        rs.getObject("departs", LocalDateTime.class),
-                        rs.getObject("arrives", LocalDateTime.class),
-                        rs.getBigDecimal("fare"),
-                        rs.getString("statno"));
-                return trip;
-                
+                next = rs.getInt("recent") + 1;
+            }
+            return String.format("TRP-%05d", next);
+        }
+     	return null;
+    }
+	
+    public static Trips getTripByNo(String tripNo) throws SQLException {
+        String sql = """
+            SELECT tripno, plateno, orgcode, dstcode, departs, arrives, fare, tripstatno
+            FROM trips
+            WHERE tripno = ?
+            """;
+        try (PreparedStatement ps = getConn().prepareStatement(sql)) {
+            ps.setString(1, tripNo);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return processTrip(rs);
+                }
             }
         }
         return null;
@@ -79,7 +65,7 @@ public class TripsDAO{
     //Use this for selecting a particular trip
     
     //Create Function, returns a bool of True 
-    public static boolean createTrip(Trips trip) throws SQLException {
+    public static boolean createTrip(String plateno, String orgcode, String dstcode, LocalDateTime departs, LocalDateTime arrives, BigDecimal fare, String statusno) throws SQLException {
         
         String newTripno = nextTripNo();
         trip.setTripno(newTripno);
@@ -89,7 +75,7 @@ public class TripsDAO{
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Scheduled')
                     """;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-                ps.setString(1, trip.getTripno());
+                ps.setString(1, newTripno);
                 ps.setString(2, trip.getPlateno());
                 ps.setString(3, trip.getOrgcode()); 
                 ps.setString(4, trip.getDstcode()); 
@@ -103,49 +89,61 @@ public class TripsDAO{
     }
     
     //Find similar trips
-    public static ArrayList<Trips> searchTrips(String tripNo, plateno, String orgcode, 
-            String dstCode, LocalDate startDate, LocalDate endDate, String statNo, String excludeStatNo) throws SQLException {
+    public static ArrayList<Trips> searchTrips(String tripNo, String opname, String orgCode, 
+            String dstCode, LocalDate startDate, LocalDate endDate, String statNo, String busstat, String opstat, String plateno) throws SQLException {
 
         StringBuilder sql = new StringBuilder(
-            "SELECT tripno, plateno, orgcode, dstcode, departs, arrives, fare, tripstatno "
-          + "FROM trips WHERE 1=1 "
+            "SELECT t.tripno, t.plateno, t.orgcode, t.dstcode, t.departs, t.arrives, t.fare, t.tripstatno "
+            +"FROM trips t "
+            +"JOIN buses b ON t.plateno = b.plateno "
+            +"JOIN operators o on b.opno = o.opno "
+            + "WHERE 1=1 "
         );
         List<Object> params = new ArrayList<>();
 
         if (tripNo != null) {
-            sql.append("AND tripno = ? ");
+            sql.append("AND t.tripno = ? ");
             params.add(tripNo);
         }
-        if plateNo != null{
-			sql.append("AND plateno = ?");
-			params.add(plateNo);
-			
-		}
+		if (plateno != null) {
+            sql.append("AND t.plateno = ? ");
+            params.add(plateno);
+        }
         if (orgCode != null) {
-            sql.append("AND orgcode = ? ");
+            sql.append("AND t.orgcode = ? ");
             params.add(orgCode);
         }
         if (dstCode != null) {
-            sql.append("AND dstcode = ? ");
+            sql.append("AND t.dstcode = ? ");
             params.add(dstCode);
         }
         if (startDate != null) {
-            sql.append("AND departs >= ? ");
-            params.add(Timestamp.valueOf(startDate.atStartOfDay()));
+            sql.append("AND t.departs >= ? ");
+            params.add(startDate.atStartOfDay());
         }
         if (endDate != null) {
-            sql.append("AND departs < ? ");
-            params.add(Timestamp.valueOf(endDate.plusDays(1).atStartOfDay()));
+            sql.append("AND t.departs < ? ");
+            params.add(endDate.plusDays(1).atStartOfDay());
         }
         if (statNo != null) {
-            sql.append("AND tripstatno = ? ");
+            sql.append("AND t.tripstatno = ? ");
             params.add(statNo);
         }
-        if (excludeStatNo != null) {
-            sql.append("AND tripstatno <> ? ");
-            params.add(excludeStatNo);
+        if (busstat != null) {
+            sql.append("AND b.busstat = ? ");
+            params.add(busstat);
+        }
+        if (opstat != null) {
+            sql.append("AND o.opstat= ? ");
+            params.add(opstat);
         }
 
+        if(opname != null){
+            sql.append("AND b.opname= ? ");
+            params.add(opname);
+			
+		}
+		
         sql.append("ORDER BY departs ASC, tripno ASC");
 
         ArrayList<Trips> results = new ArrayList<>();
@@ -237,29 +235,31 @@ public class TripsDAO{
     }
 
     public static boolean hasOverlappingTrips(String plateNo, LocalDateTime departs,
-            LocalDateTime arrives, String excludeTripNo) throws SQLException {
+            LocalDateTime arrives) throws SQLException {
         String sql = 
                     """
                     SELECT COUNT(*) 
                     FROM trips t
                     JOIN trip_status_ref tsr ON t.tripstatno = ts.statusno
-                    WHERE t.plateno = ? AND tsr.statusname <> 'Canceled' 
-                    AND t.tripno <> COALESCE(?, '') 
+                    WHERE t.plateno = ? AND ts.statusname <> 'Canceled' 
                     AND t.departs < ? AND t.arrives > ?;
                     """;                                                    
             PreparedStatement ps = connection.prepareStatement(sql); 
             ps.setString(1, plateNo);
-            ps.setString(2, excludeTripNo);
-            ps.setTimestamp(3, Timestamp.valueOf(arrives));
-            ps.setTimestamp(4, Timestamp.valueOf(departs));
+            ps.setTimestamp(2, valueOf(arrives));
+            ps.setTimestamp(3, valueOf(departs));
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() && rs.getInt(1) > 0;
             }
     }
 
-    //Helps to 
+
 
 }
+
+    
+   
+
 
     
    

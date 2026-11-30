@@ -4,13 +4,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.LocalDate;
 import java.sql.Connection;
 import java.util.ArrayList;
 
 import database.DBConnection;
 import models.Buses;
-import models.Passengers;
 
 public class BusesDAO {
 	private static Connection connection = null;
@@ -121,21 +119,21 @@ public class BusesDAO {
 		PreparedStatement statement;
 		String sql = 
 			  "SELECT b.*, op.opname, COUNT(t.tripno) AS assignments "
-		      + "FROM buses b LEFT JOIN operators op"
-			  +						"ON b.opno = op.opno"
+		      + "FROM buses b LEFT JOIN operators op "
+			  +						"ON b.opno = op.opno "
 			  + 					"LEFT JOIN trips t "
-		      +                 	"ON b.tripno = t.tripno "
-			  +						"AND tripstatno IN ('TS-01','TS-02','TS-03','TS-04')"
-		      +                 	"AND DATE(t.departs) >= ? "
-		      +                 	"AND DATE(t.departs) <= ? "
-		      + "GROUP BY b.plateno ";
+		      +                 	"ON b.plateno = t.plateno "
+			  +						"AND tripstatno IN ('TS01','TS02','TS03','TS04')"
+			  + "WHERE DATE(t.departs) >= ? "
+		      + "AND DATE(t.departs) <= ? ";
 		if (operatorname != null) {
-			sql = sql + "WHERE op.opname LIKE ? ";
+			sql = sql + "AND op.opname LIKE ? ";
 		}
 		if (category > 0) {
-			sql = sql + "WHERE b.bustype = ? ";
+			sql = sql + "AND b.bustype = ? ";
 		}
-		    sql = sql + "ORDER BY op.opname, assignments DESC, p.plateno";
+			sql = sql + "GROUP BY b.plateno ";
+		    sql = sql + "ORDER BY op.opname, assignments DESC, b.plateno";
 
 
 
@@ -146,7 +144,7 @@ public class BusesDAO {
 		statement.setObject(2, end);
 		if (operatorname != null) {
 			counter++;
-			statement.setObject(counter, "%" + operatorname + "%");
+			statement.setString(counter, "%" + operatorname + "%");
 		}
 		if (category > 0) {
 			counter++;
@@ -197,7 +195,7 @@ public class BusesDAO {
 
 			case 2:
 				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN operator o ON o.opno = b.opno WHERE operator LIKE ?"); 
-				statement.setString(1,input);
+				statement.setString(1,"%" + input + "%");
 				break;
 
 			case 3:
@@ -243,6 +241,68 @@ public class BusesDAO {
 
 		statement.close();
 		return buses;
+	}
+
+	public static ArrayList<Buses> opnoFleetValidation(String opno, String fleetno) throws SQLException{
+		PreparedStatement statement = null;
+		ArrayList<Buses> buses = new ArrayList<Buses>();
+		statement = connection.prepareStatement("SELECT * FROM buses WHERE opno = ? AND fleetno = ?"); 
+		statement.setString(1,opno);
+		statement.setString(1,fleetno);
+
+		ResultSet result = statement.executeQuery();
+		while (result.next()) {
+			String plateno = result.getString("plateno");
+			String opno1 = result.getString("opno");
+			String fleetno1 = result.getString("fleetno");
+			String bustype = result.getString("bustype");
+			int capacity = result.getInt("capacity");
+			String busstat = result.getString("busstat");
+			
+			buses.add(new Buses(plateno,opno1,fleetno1,bustype,capacity,busstat));
+		}
+
+		return buses;
+	}
+
+	/**
+	 * gets the capacity of a single bus with x plateno
+	 * @param plateno
+	 * @return capacity of the bus as Int, returns -1 if the bus doesn't exist
+	 * @throws SQLException
+	 */
+	public static int getCapacity(String plateno) throws SQLException{
+		PreparedStatement statement = null;
+		statement = connection.prepareStatement("SELECT capacity FROM buses WHERE plateno = ?"); 
+		statement.setString(1, plateno);
+
+		try (ResultSet result = statement.executeQuery()) {
+            if (result.next()) {
+                return result.getInt("capacity");
+            }
+        }
+
+		return -1;
+	}
+
+	/**
+	 * gets the Status of a single bus with x plateno
+	 * @param plateno
+	 * @return status of the bus as string, returns null if the bus doesn't exist
+	 * @throws SQLException
+	 */
+	public static String getStatus(String plateno) throws SQLException{
+		PreparedStatement statement = null;
+		statement = connection.prepareStatement("SELECT status FROM buses WHERE plateno = ?"); 
+		statement.setString(1, plateno);
+
+		try (ResultSet result = statement.executeQuery()) {
+            if (result.next()) {
+                return result.getString("status");
+            }
+        }
+
+		return null;
 	}
 
 

@@ -103,12 +103,15 @@ public class TripsDAO{
     }
     
     //Find similar trips
-    public static ArrayList<Trips> searchTrips(String tripNo,String plateNo, String orgCode, 
-            String dstCode, LocalDate startDate, LocalDate endDate, String statNo, String excludeStatNo) throws SQLException {
+    public static ArrayList<Trips> searchTrips(String tripNo,String opNo, String orgCode, 
+            String dstCode, LocalDate startDate, LocalDate endDate, String statNo) throws SQLException {
 
         StringBuilder sql = new StringBuilder(
             "SELECT tripno, plateno, orgcode, dstcode, departs, arrives, fare, tripstatno "
-          + "FROM trips WHERE 1=1 "
+          + ""
+          + "FROM trips"
+          + "LEFT JOIN buses b ON t.plateno = b.plateno"
+          + "WHERE 1=1 "
         );
         List<Object> params = new ArrayList<>();
 
@@ -116,9 +119,9 @@ public class TripsDAO{
             sql.append("AND tripno = ? ");
             params.add(tripNo);
         }
-        if(plateNo != null){
-			sql.append("AND plateno = ?");
-			params.add(plateNo);
+        if(opNo != null){
+            sql.append("AND b.opNo= ?");
+            params.add(opNo);
 			
 		}
         if (orgCode != null) {
@@ -141,10 +144,7 @@ public class TripsDAO{
             sql.append("AND tripstatno = ? ");
             params.add(statNo);
         }
-        if (excludeStatNo != null) {
-            sql.append("AND tripstatno <> ? ");
-            params.add(excludeStatNo);
-        }
+        
 
         sql.append("ORDER BY departs ASC, tripno ASC");
 

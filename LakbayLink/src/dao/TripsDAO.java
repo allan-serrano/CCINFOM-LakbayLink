@@ -94,9 +94,9 @@ public class TripsDAO{
 
         StringBuilder sql = new StringBuilder(
             "SELECT t.tripno, t.plateno, t.orgcode, t.dstcode, t.departs, t.arrives, t.fare, t.tripstatno "
-            +"FROM trips t"
-            +"JOIN buses b ON t.plateno = b.plateno"
-            +"JOIN operators o on b.opno = o.opno"
+            +"FROM trips t "
+            +"JOIN buses b ON t.plateno = b.plateno "
+            +"JOIN operators o on b.opno = o.opno "
             + "WHERE 1=1 "
         );
         List<Object> params = new ArrayList<>();
@@ -106,7 +106,7 @@ public class TripsDAO{
             params.add(tripNo);
         }
 		if (plateno != null) {
-            sql.append("AND t.plateno = ?");
+            sql.append("AND t.plateno = ? ");
             params.add(plateno);
         }
         if (orgCode != null) {
@@ -139,7 +139,7 @@ public class TripsDAO{
         }
 
         if(opname != null){
-            sql.append("AND b.opname= ?");
+            sql.append("AND b.opname= ? ");
             params.add(opname);
 			
 		}

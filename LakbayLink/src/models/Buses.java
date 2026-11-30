@@ -45,7 +45,6 @@ public class Buses {
 		this.bustype = bustype;
 		this.capacity = capacity;
 		this.busstat = busstat;
-		
 	}
 
 	public Buses(String plateno, String opno, String bustype, int capacity, int assignments) {
@@ -57,12 +56,12 @@ public class Buses {
 		
 	}
 	
-	public String getPlateno() {return plateno;}
-	public String getOpno() {return opno;}
-	public String getFleetno() {return fleetno;}
-	public String getbustype() {return bustype;}
-	public int getCapacity() {return capacity;}
-	public String getBusstat() {return busstat;}
+	public String getPlateno() throws NullPointerException {return plateno;}
+	public String getOpno() throws NullPointerException {return opno;}
+	public String getFleetno() throws NullPointerException {return fleetno;}
+	public String getbustype() throws NullPointerException {return bustype;}
+	public int getCapacity() throws NullPointerException {return capacity;}
+	public String getBusstat() throws NullPointerException {return busstat;}
 	public double getPitchcm() throws NullPointerException {
 		return pitchcm;
 	}
@@ -92,7 +91,7 @@ public class Buses {
 	}
 
 	public static void displayReportHeader() {
-		System.out.printf("%-10s | %-10s | %-10s |%-8s| %s \n", "Plateno", "Operator", "Category", "Capacity", "Assignments");
+		System.out.printf("[NUM] %-10s | %-30s | %-10s |%-8s| %s \n", "Plateno", "Operator", "Category", "Capacity", "Assignments");
 	}
 
 	public static void previewBusInfo(String plateno, String opno, String fleetno, int bustype, int capacity, int busstat, double info1, double info2) {
@@ -122,7 +121,7 @@ public class Buses {
 	}
 
 	public void displayReportInfo() {
-		System.out.printf("%-10s | %-10s | %-10s | %-6d | %d \n", plateno, operatorname, bustype, capacity, assignments);
+		System.out.printf("%-10s | %-30s | %-10s | %-6d | %d \n", plateno, operatorname, bustype, capacity, assignments);
 	}
 
 	public void setPlateno(String plateno) {this.plateno = plateno;}

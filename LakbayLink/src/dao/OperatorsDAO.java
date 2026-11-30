@@ -8,7 +8,6 @@ import java.util.ArrayList;
 
 import database.DBConnection;
 import models.Operators;
-import models.Passengers;
 
 public class OperatorsDAO {
 	private static Connection connection = null;

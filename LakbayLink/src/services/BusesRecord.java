@@ -81,7 +81,7 @@ public class BusesRecord {
                 }
                 else opno = operators.get(operatorSelect-1).getOpno();
                 // if we have a bus, continue
-                if (opno != null) {
+                if (opno != null || operatorSelect == 0) {
                     validity = true;
                 }
                 else {
@@ -131,7 +131,7 @@ public class BusesRecord {
 
                 else bus = busList.get(busSelect-1);
                 // if we have a bus, continue
-                if (bus != null) {
+                if (bus != null || busSelect == 0) {
                     validity = true;
                 }
                 else {
@@ -160,6 +160,9 @@ public class BusesRecord {
 
     public static void register() throws SQLException {
         boolean validity;
+        ArrayList<Buses> test;
+        String plateno;
+        String fleetno;
 
         
         // gets a list of active operators
@@ -170,13 +173,37 @@ public class BusesRecord {
         
 
         // TODO: Error handle duplicate plateno
-        System.out.println("Input Registration Plate: ");
-        String plateno = input.nextLine();
+        validity = false;
+        do {
+            System.out.print("Input Registration Plate: ");
+            plateno = input.nextLine();
+            test = BusesDAO.getmatches(plateno, 1);
+            if (test.size() == 0) {
+                validity = true;
+            }
+            else {
+                System.out.println("This registration plate has already been registered!");
+                return;
+            }
+        } while (!validity);
+        
 
         // TODO: Ensure that fleet number is not duplicated in the same operator
-        System.out.println("Input Fleet Number: ");
-        String fleetno = input.nextLine();
-        fleetno = String.format("FL-%03d", Integer.parseInt(fleetno.trim()));
+        validity = false;
+        do {
+            System.out.println("Input Fleet Number: ");
+            fleetno = input.nextLine();
+            fleetno = String.format("FL-%03d", Integer.parseInt(fleetno.trim()));
+            test = BusesDAO.opnoFleetValidation(opno, fleetno);
+            if (test.size() == 0) {
+                validity = true;
+            }
+            else {
+                System.out.println("This operator already runs this fleet number!");
+                return;
+            }
+        } while (!validity);
+        
 
         int bustype = 1;
         boolean run = true;
@@ -662,6 +689,7 @@ public class BusesRecord {
         // Filter based on count, blank = no min.
         // sort by Operator, trip count, Registration plate.
         while (run) {
+            System.out.println("");
             System.out.println("Additional Search Filters");
             System.out.printf("[1] Start Date ");
             System.out.printf(": %s", Inspections.convertTimeToString(startDate));
@@ -677,9 +705,9 @@ public class BusesRecord {
             System.out.printf("[4] Bus Category ");
             if (busCategory > 0) {
                 switch (busCategory) {
-                    case 1: System.out.printf(": %s", "Seated");
-                    case 2: System.out.printf(": %s", "Sleeper");
-                    default: System.out.printf(": %s", "Error!");
+                    case 1: System.out.printf(": %s", "Seated"); break;
+                    case 2: System.out.printf(": %s", "Sleeper"); break;
+                    default: System.out.printf(": %s", "Error!"); break;
                 }
             }
             System.out.printf("\n");
@@ -690,7 +718,7 @@ public class BusesRecord {
             System.out.printf("\n");
             System.out.println("[6] Search ");
             System.out.println("[0] Exit Search Menu ");
-            System.out.println("Input choice: ");
+            System.out.print("Input choice: ");
 
             choice = Integer.parseInt(input.nextLine());
             switch (choice) {
@@ -728,9 +756,10 @@ public class BusesRecord {
                     break;
                 case 3:
                     while (true) {
-                        System.out.println("Will you add an operator? (Y/N): ");
+                        System.out.print("Will you add an operator? (Y/N): ");
                         select = input.nextLine().toUpperCase();
                         if (select.equals("Y")) {
+                            System.out.print("Operator: ");
                             operatorname = input.nextLine();
                             break;
                         }
@@ -814,7 +843,7 @@ public class BusesRecord {
 
                 else bus = busList.get(busSelect-1);
                 // if we have a bus, continue
-                if (bus != null) {
+                if (bus != null || busSelect == 0) {
                     validity = true;
                 }
                 else {

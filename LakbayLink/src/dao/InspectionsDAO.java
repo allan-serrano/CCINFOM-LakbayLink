@@ -37,7 +37,7 @@ public class InspectionsDAO {
 	}
 
 	public static String generateID() throws SQLException {
-		PreparedStatement statement = connection.prepareStatement("SELECT checkno FROM sleeperchecks ORDERBY checkno DESC");
+		PreparedStatement statement = connection.prepareStatement("SELECT checkno FROM sleeperchecks ORDER BY checkno DESC");
 		ResultSet results = statement.executeQuery();
 
 		// Get the top integer.
@@ -74,7 +74,7 @@ public class InspectionsDAO {
 			statement.setString(6, notes);
 		}
 		else {
-			statement = connection.prepareStatement("INSERT INTO sleeperchecks(checkno, plateno, checkdt, checker, result, notes) VALUES (?, ?, ?, ?, ?)");
+			statement = connection.prepareStatement("INSERT INTO sleeperchecks(checkno, plateno, checkdt, checker, result) VALUES (?, ?, ?, ?, ?)");
 			statement.setString(1, generateID());
 			statement.setString(2, plateno);
 			statement.setObject(3, checkdt);

@@ -48,7 +48,7 @@ public class Inspections {
 	}
 
 	public static void displayInfoHeader() {
-		System.out.printf("%-12s | %-12s | %-10s | %-30s | %-4s | %s \n", "checkno", "plateno", "checkdt", "checker", "result", "notes");
+		System.out.printf("%-12s | %-12s | %-10s | %-30s | %-6s | %s \n", "checkno", "plateno", "checkdt", "checker", "result", "notes");
 	}
 	public static void previewBusInfo(String checkno, String plateno, LocalDate checkdt, String checker, int result, String notes) {
 		String res;
@@ -56,11 +56,11 @@ public class Inspections {
 			default: case 0: res = "Fail"; break;
 			case 1: res = "Pass"; break;
 		}
-		System.out.printf("%-12s | %-12s | %-10s | %-30s | %-4s | %s \n",checkno, plateno, checkdt, checker, res, notes);
+		System.out.printf("%-12s | %-12s | %-10s | %-30s | %-6s | %s \n",checkno, plateno, checkdt, checker, res, notes);
 	}
 
 	public void displayBusInfo() {
-		System.out.printf("%-12s | %-12s | %-10s | %-30s | %-4s | %s \n",checkno, plateno, checkdt, checker, result, notes);
+		System.out.printf("%-12s | %-12s | %-10s | %-30s | %-6s | %s \n",checkno, plateno, checkdt, checker, result, notes);
 	}
 
 }

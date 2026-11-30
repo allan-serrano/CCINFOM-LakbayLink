@@ -13,6 +13,7 @@ public class SleeperChecksRecord {
     public static void sleeperRecords() throws SQLException {
         BusesDAO.setConnection();
         OperatorsDAO.setConnection();
+        InspectionsDAO.setConnection();
         boolean run = true;
         while (run) {
             System.out.println("Sleeper Inspections=========");
@@ -90,7 +91,7 @@ public class SleeperChecksRecord {
                         }
                         else if (select.equals("N"))
                             return null;
-                        else System.out.println("Invalid input! Please try again.");
+                        else System.out.println("[!] Invalid input! Please try again.");
                     }
                 }
             }
@@ -109,7 +110,7 @@ public class SleeperChecksRecord {
         do {
             ArrayList<Inspections> checksList = search();
             if (checksList.size() == 0) {
-                System.out.println("No checks found!");
+                System.out.println("[!] No checks found!");
                 return null;
             }
             else {
@@ -131,7 +132,7 @@ public class SleeperChecksRecord {
                     validity = true;
                 }
                 else {
-                    System.out.println("No buses selected");
+                    System.out.println("No checks selected");
                     while (true) {
                         System.out.print("Try Again? (Y/N): ");
                         select = input.nextLine().toUpperCase();
@@ -140,7 +141,7 @@ public class SleeperChecksRecord {
                         }
                         else if (select.equals("N"))
                             return null;
-                        else System.out.println("Invalid input! Please try again.");
+                        else System.out.println("[!] Invalid input! Please try again.");
                     }
                 }
             }
@@ -173,7 +174,7 @@ public class SleeperChecksRecord {
             try {
                 checkdt = Inspections.getLocalDate(date);
             } catch (DateTimeParseException e) {
-                 System.out.println("\nInvalid input.\n");
+                 System.out.println("\n[!] Invalid input.\n");
             }
             
             if (checkdt != null) {
@@ -187,15 +188,16 @@ public class SleeperChecksRecord {
                 }
                 else if (select.equals("N"))
                     return;
-                else System.out.println("Invalid input! Please try again.");
+                else System.out.println("[!] Invalid input! Please try again.");
             }
         }
 
         // Catch if checkdt is null;
         if (checkdt == null) {
-            System.out.println("Invalid input!");
+            System.out.println("[!] Invalid input!");
             return;
         }
+
         String checker = null;
         System.out.print("Name of Checker: ");
         checker = input.nextLine();
@@ -207,12 +209,12 @@ public class SleeperChecksRecord {
             System.out.println("[1] Fail ");
             System.out.println("[2] Pass ");
             System.out.println("[0] Cancel ");
-            System.out.println("Input Bus Type: ");
+            System.out.print("Input Bus Type: ");
             int choice = Integer.parseInt(input.nextLine());
             switch (choice) {
                 case 1: case 2: case 0: result = choice; validity = true; break;
                 default:
-                    System.out.println("Invalid input, please try again.");
+                    System.out.println("[!] Invalid input, please try again.");
             }
         }
 
@@ -236,11 +238,12 @@ public class SleeperChecksRecord {
                 isNotes = false;
                 break;
             }
-            else System.out.println("Invalid input! Please try again.");
+            else System.out.println("[!] Invalid input! Please try again.");
         }
 
 
         if (isNotes) {
+            System.out.print("Input notes: ");
             notes = input.nextLine();
         }
         
@@ -265,7 +268,7 @@ public class SleeperChecksRecord {
                     run = false;
                     break;
                 default:
-                    System.out.println("Invalid input! Please try again!");
+                    System.out.println("[!] Invalid input! Please try again!");
                     break;
             }
         }

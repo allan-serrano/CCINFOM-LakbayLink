@@ -27,7 +27,7 @@ public class Main {
 					) {
 					
 					// feel free to change this to show ur part's menu
-					PassengerRecords.recordsMenu();
+					Menu.displayMenu(scan);
 					
 					DBConnection.closeConnection();
 					break;

@@ -49,7 +49,7 @@ public class BookingsDAO {
 		try (PreparedStatement ps = connection.prepareStatement(sql);
 			 ResultSet r = ps.executeQuery()) {
 			r.next();
-			return "BK" + String.format("%05d", r.getInt("nextno"));
+			return "BK" + String.format("%06d", r.getInt("nextno"));
 		}
 	}
 

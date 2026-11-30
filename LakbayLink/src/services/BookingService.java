@@ -122,7 +122,6 @@ public class BookingService {
 
  
 	public static void bookingsMenu() throws SQLException {
-		// set connections related to the module
 		BookingsDAO.setConnection();
 		TripsDAO.setConnection();
 		BusesDAO.setConnection();
@@ -162,11 +161,9 @@ public class BookingService {
 		}
 	}
  
-	// ------------------------------------------------------------------
-	// reservation
-	// ------------------------------------------------------------------
+
  
-	// reuses Member 1's passenger search; returns null if the user gives up
+	// reuses passenger search; returns null if the user gives up
 	private static Passengers selectPassenger() throws SQLException {
 		while (true) {
 			try {

@@ -437,7 +437,7 @@ public class BusesDAO {
 		// inserts into main Bus Table
 		switch (choice) {
 			case 1:
-				statement = connection.prepareStatement("UPDATE buses SET category = ? WHERE plateno = ?;");
+				statement = connection.prepareStatement("UPDATE buses SET bustype = ? WHERE plateno = ?;");
 				switch (Integer.parseInt(input)) {
 					// 1 = Seated, 2 = Sleeper
 					case 1: statement.setString(1,"Seated"); break;
@@ -470,8 +470,8 @@ public class BusesDAO {
 						statement = connection.prepareStatement("UPDATE sleeper SET berthlen = ? WHERE plateno = ?;");
 						break;
 				}
-				statement.setDouble(3,Double.parseDouble(input));
-				statement.setString(4,plateno);
+				statement.setDouble(1,Double.parseDouble(input));
+				statement.setString(2,plateno);
 				break;
 			case 5: 
 				switch (categoryMode) { // 1 = Seated, 2 = Sleeper
@@ -482,8 +482,8 @@ public class BusesDAO {
 						statement = connection.prepareStatement("UPDATE sleeper SET berthwid = ? WHERE plateno = ?;");
 						break;
 				}
-				statement.setDouble(3,Double.parseDouble(input));
-				statement.setString(4,plateno);
+				statement.setDouble(1,Double.parseDouble(input));
+				statement.setString(2,plateno);
 				break;
 		}
 		int result = statement.executeUpdate();

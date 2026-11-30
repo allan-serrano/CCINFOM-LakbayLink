@@ -113,7 +113,7 @@ public class Buses {
 	public void displayBusInfo() {
 		System.out.printf("%-10s | %-10s | %-10s | %-10s | %-5d | %-12s | ", plateno, opno, fleetno, bustype, capacity, busstat);
 		if (this.bustype.equals("Seated") || this.bustype.equals("seated")) System.out.printf("%-6.2f | %-6.2f\n", pitchcm, recldeg);
-		if (this.bustype.equals("Sleeper") || this.bustype.equals("sleeper")) System.out.printf("%-6.2f | f-6.2f \n", berthlen, berthwid);
+		if (this.bustype.equals("Sleeper") || this.bustype.equals("sleeper")) System.out.printf("%-6.2f | %-6.2f \n", berthlen, berthwid);
 	}
 
 	public void displaySimpleInfo() {

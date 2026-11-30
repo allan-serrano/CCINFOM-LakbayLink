@@ -17,6 +17,7 @@ public class BusesRecord {
     public static void busRecord() throws SQLException {
         BusesDAO.setConnection();
         OperatorsDAO.setConnection();
+        InspectionsDAO.setConnection();
         boolean run = true;
         while (run) {
             System.out.println("Enter Choice: ");
@@ -233,22 +234,29 @@ public class BusesRecord {
         }
 
         // Alternate tables
+        validity = false;
         double info1 = 0.0, info2 = 0.0;
-        if (bustype == 1) {
-            System.out.print("Input Seat Pitch (cm): ");
-            info1 = Double.parseDouble(input.nextLine());
+        do {
+            if (bustype == 1) {
+                System.out.print("Input Seat Pitch (cm): ");
+                info1 = Double.parseDouble(input.nextLine());
 
-            System.out.print("Input Maximum recline angle (degrees): ");
-            info2 = Double.parseDouble(input.nextLine());
-        }
+                System.out.print("Input Maximum recline angle (degrees): ");
+                info2 = Double.parseDouble(input.nextLine());
 
-        if (bustype == 2) {
-            System.out.print("Input Berth Length (cm): ");
-            info1 = Double.parseDouble(input.nextLine());
+                if (info1 > 0 && info2 >= 0 && info2 <= 180) validity = true;
+            }
 
-            System.out.print("Input Berth Width (degrees): ");
-            info2 = Double.parseDouble(input.nextLine());
-        }
+            if (bustype == 2) {
+                System.out.print("Input Berth Length (cm): ");
+                info1 = Double.parseDouble(input.nextLine());
+
+                System.out.print("Input Berth Width (degrees): ");
+                info2 = Double.parseDouble(input.nextLine());
+                if (info1 > 0 && info2 > 0) validity = true;
+            }
+        } while (!validity);
+        
 
         System.out.print("Input capacity: ");
         int capacity = Integer.parseInt(input.nextLine());
@@ -450,7 +458,16 @@ public class BusesRecord {
         boolean restricted = false;
 
         // TODO: Restrict based on trips
-        // TODO: Restrict based on sleeper Inspections
+        // Restriction based on sleeper Inspections
+        ArrayList<Inspections> inspects = null;
+        if (bus.getbustype().equals("Sleeper")) {
+            inspects = InspectionsDAO.getmatches(bus.getPlateno(),2,null);
+            if (inspects.size() > 0) {
+                restricted = true;
+            }
+        }
+        
+
         
         while (run) {
             if (goback) {
@@ -613,6 +630,8 @@ public class BusesRecord {
 
         BusesDAO.update(select, bus.getPlateno(),choice,categoryMode);
         ArrayList<Buses> temp = BusesDAO.getmatches(bus.getPlateno(), 1);
+        bus = temp.get(0);
+        bus = BusesDAO.getSubtable(bus);
         Buses.displayInfoHeader(temp.get(0).getbustype());
         temp.get(0).displayBusInfo();
 
@@ -628,9 +647,23 @@ public class BusesRecord {
         }
         bus = BusesDAO.getSubtable(bus);
 
+        boolean restricted = false;
+
         // TODO: add deletion checks
         // if trips were sent
-        // if sleeper, if inspected
+        // Restriction based on sleeper Inspections
+        ArrayList<Inspections> inspects = null;
+        if (bus.getbustype().equals("Sleeper")) {
+            inspects = InspectionsDAO.getmatches(bus.getPlateno(),2,null);
+            if (inspects.size() > 0) {
+                restricted = true;
+            }
+        }
+
+        if (restricted) {
+            System.out.println("This bus has been referred to by other records and is protected from deletion!");
+            return;
+        }
         
         while (true) {
             Buses.displayInfoHeader(bus.getbustype());

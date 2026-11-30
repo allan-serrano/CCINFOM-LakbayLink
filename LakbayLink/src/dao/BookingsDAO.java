@@ -12,6 +12,8 @@ import java.util.List;
 
 import database.DBConnection;
 import models.Bookings;
+import models.BookingListRow;
+import models.CollectionSummary;
 
 public class BookingsDAO {
 	private static Connection connection = null;
@@ -74,7 +76,47 @@ public class BookingsDAO {
 		}
 	}
 
-	
+	// For the report.
+	// pass null for no restriction in opno, paymeth and minimum.
+	public static ArrayList<CollectionSummary> retrieveReport4(LocalDate start, LocalDate end,
+			String opno, String paymeth, BigDecimal minimum) throws SQLException {
+ 
+		StringBuilder sql = new StringBuilder(
+			"SELECT o.opname, b.paymeth, COUNT(b.bookno) AS paid_count, SUM(b.quotfare) AS total "
+			+ "FROM bookings b "
+			+ "JOIN trips t ON t.tripno = b.tripno "
+			+ "JOIN buses bu ON bu.plateno = t.plateno "
+			+ "JOIN operators o ON o.opno = bu.opno "
+			+ "WHERE b.bookstat = 'Paid' AND b.paidat >= ? AND b.paidat < ? ");
+		List<Object> params = new ArrayList<>();
+		params.add(start.atStartOfDay());
+		params.add(end.plusDays(1).atStartOfDay());   // whole end date counts
+ 
+		if (opno != null) { sql.append("AND o.opno = ? "); params.add(opno); }
+		if (paymeth != null) { sql.append("AND b.paymeth = ? "); params.add(paymeth); }
+ 
+		sql.append("GROUP BY o.opno, o.opname, b.paymeth ");
+		if (minimum != null) { sql.append("HAVING SUM(b.quotfare) >= ? "); params.add(minimum); }
+ 
+		// CAST: an ENUM column sorts by its declared order (Cash, GCash, Card), not alphabetically
+		sql.append("ORDER BY total DESC, o.opname ASC, CAST(b.paymeth AS CHAR) ASC");
+ 
+		ArrayList<CollectionSummary> rows = new ArrayList<>();
+		try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+			for (int i = 0; i < params.size(); i++) ps.setObject(i + 1, params.get(i));
+			try (ResultSet r = ps.executeQuery()) {
+				while (r.next()) {
+					rows.add(new CollectionSummary(
+						r.getString("opname"),
+						r.getString("paymeth"),
+						r.getInt("paid_count"),
+						r.getBigDecimal("total")));
+				}
+			}
+		}
+		return rows;
+	}
+
 	public static ArrayList<Bookings> search(String bookno, String passKey, String tripno,
 			LocalDate departFrom, LocalDate departTo, String bookstat) throws SQLException {
 
@@ -113,6 +155,52 @@ public class BookingsDAO {
 		return results;
 	}
 
+//    Same filters as search(), but added the passenger name and the
+//    trip's scheduled departure
+//    All parameters are optional. pass null for no restriction.
+ 
+	public static ArrayList<BookingListRow> searchListing(String bookno, String passKey, String tripno,
+			LocalDate departFrom, LocalDate departTo, String bookstat) throws SQLException {
+ 
+		StringBuilder sql = new StringBuilder(
+			"SELECT " + SELECT_COLS + ", p.fullname, t.departs FROM bookings b "
+			+ "JOIN passengers p ON p.passno = b.passno "
+			+ "JOIN trips t ON t.tripno = b.tripno WHERE 1 = 1");
+		List<Object> params = new ArrayList<>();
+ 
+		if (bookno != null) { sql.append(" AND b.bookno = ?"); params.add(bookno); }
+		if (passKey != null) {
+			sql.append(" AND (b.passno = ? OR p.fullname LIKE ?)");
+			params.add(passKey);
+			params.add("%" + passKey + "%");
+		}
+		if (tripno != null) { sql.append(" AND b.tripno = ?"); params.add(tripno); }
+		if (departFrom != null) {
+			sql.append(" AND t.departs >= ?");
+			params.add(departFrom.atStartOfDay());
+		}
+		if (departTo != null) {
+			sql.append(" AND t.departs < ?");
+			params.add(departTo.plusDays(1).atStartOfDay());
+		}
+		if (bookstat != null) { sql.append(" AND b.bookstat = ?"); params.add(bookstat); }
+ 
+		sql.append(" ORDER BY b.bookedat DESC, b.bookno ASC");
+ 
+		ArrayList<BookingListRow> rows = new ArrayList<>();
+		try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+			for (int i = 0; i < params.size(); i++) ps.setObject(i + 1, params.get(i));
+			try (ResultSet r = ps.executeQuery()) {
+				while (r.next()) {
+					rows.add(new BookingListRow(
+						mapRow(r),
+						r.getString("fullname"),
+						r.getObject("departs", LocalDateTime.class)));
+				}
+			}
+		}
+		return rows;
+	}
 
 	public static ArrayList<Integer> getTakenSeats(String tripno) throws SQLException {
 		String sql = "SELECT seatno FROM bookings "

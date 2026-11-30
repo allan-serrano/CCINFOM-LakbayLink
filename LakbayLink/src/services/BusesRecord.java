@@ -34,11 +34,15 @@ public class BusesRecord {
                     register();
                     break;
                 case 2: 
+                    try {
                     Buses bus = getBuses();
                     bus = BusesDAO.getSubtable(bus);
                     Buses.displayInfoHeader(bus.getbustype());
                     bus.displayBusInfo();
                     // TODO: IF SEATED GET SLEEPER CHECK RECORDS
+                    } catch (NullPointerException e) {
+                        System.out.println("[!] No buses found/selected");
+                    }
 
                     break;
                 case 3:
@@ -115,7 +119,7 @@ public class BusesRecord {
         // get Bus
         do {
             ArrayList<Buses> busList = search();
-            if (busList.size() == 0) {
+            if (busList == null || busList.size() == 0) {
                 System.out.println("No buses found!");
                 return null;
             }
@@ -273,7 +277,7 @@ public class BusesRecord {
             switch (choice) {
                 case 1: case 2: case 3: busstat = choice; validity = true; break;
                 default:
-                    System.out.println("Invalid input, please try again.");
+                    System.out.println("[!] Invalid input, please try again.");
             }
         }
 
@@ -447,6 +451,7 @@ public class BusesRecord {
         boolean run = true;
         String select = null;
         int choice = 0;
+        int result;
         int categoryMode = 0;
 
         Buses bus = getBuses();
@@ -494,7 +499,7 @@ public class BusesRecord {
                 System.out.println("[5] Berth Width (cm) ");
             }
 
-            System.out.println("[0] Exit Search Menu ");
+            System.out.println("[0] Exit Update Menu ");
             System.out.println("Input choice: ");
 
             choice = Integer.parseInt(input.nextLine());
@@ -517,13 +522,13 @@ public class BusesRecord {
                                 case 1: case 2:
                                     select = option;
                                     validity = true;
-                                    run = false;
+                                    result = BusesDAO.update(select, bus.getPlateno(),choice,categoryMode);
                                     break;
                                 case 0:
                                     validity = true;
                                     break; 
                                 default:
-                                    System.out.println("Invalid input, please try again.");
+                                    System.out.println("[!] Invalid input, please try again.");
                             }
                         } while (validity == false);
                         // Deletes subcategories
@@ -531,39 +536,54 @@ public class BusesRecord {
                         BusesDAO.delete(bus.getPlateno(),2);
 
                         // Prompts user for new measurements for x category.
-                        // TODO: Validation for measurement input
-                        double info1 = 0.0, info2 = 0.0;
-                        if (Integer.parseInt(select) == 1) {
-                            System.out.print("Input Seat Pitch (cm): ");
-                            info1 = Double.parseDouble(input.nextLine());
-
-                            System.out.print("Input Maximum recline angle (degrees): ");
-                            info2 = Double.parseDouble(input.nextLine());
-                        }
                         
-                        // TODO: Validation for measurement input
-                        if (Integer.parseInt(select) == 2) {
-                            System.out.print("Input Berth Length (cm): ");
-                            info1 = Double.parseDouble(input.nextLine());
+                        validity = false;
+                        double info1 = 0.0, info2 = 0.0;
+                        do {
+                            // Validation for measurement input
+                            if (Integer.parseInt(select) == 1) {
+                                System.out.print("Input Seat Pitch (cm): ");
+                                info1 = Double.parseDouble(input.nextLine());
 
-                            System.out.print("Input Berth Width (degrees): ");
-                            info2 = Double.parseDouble(input.nextLine());
-                        }
-                        BusesDAO.insertSubTable(bus.getPlateno(), Integer.parseInt(select), info1, info2);
+                                System.out.print("Input Maximum recline angle (degrees): ");
+                                info2 = Double.parseDouble(input.nextLine());
+                                if (info1 > 0 && info2 >= 0 && info2 <= 180) validity = true;
+                            }
+                            
+                            // Validation for measurement input
+                            if (Integer.parseInt(select) == 2) {
+                                System.out.print("Input Berth Length (cm): ");
+                                info1 = Double.parseDouble(input.nextLine());
+
+                                System.out.print("Input Berth Width (degrees): ");
+                                info2 = Double.parseDouble(input.nextLine());
+                                if (info1 > 0 && info2 > 0) validity = true;
+                            }
+                        } while (!validity);
+                        
+                        if (validity) BusesDAO.insertSubTable(bus.getPlateno(), Integer.parseInt(select), info1, info2);
 
                     }
 
                     break;
                 case 2: // Update capacity
                     if (restricted) { // check if bus has been used in trips
-                        System.out.println("Cannot update Capacity as the bus has been used in trips.");
+                        System.out.println("[!] Cannot update Capacity as the bus has been used in trips.");
                     }
+                    // If not, update capacity
                     else {
                         System.out.print("Input capacity: ");
                         select = input.nextLine();
-                        run = false;
+                        if (Integer.getInteger(select) >= 0) {
+                            result = BusesDAO.update(select, bus.getPlateno(),choice,categoryMode);
+                            if (result > 0) System.out.println("Successfully updated info");
+                        }
+                        else {
+                            System.out.println("[!] Invalid input, please try again.");
+                        }
+
                     }
-                    // If not, update capacity
+                    
                     break;
                 case 3: // Update availability status
                     validity = false;
@@ -578,19 +598,19 @@ public class BusesRecord {
                             case 1: case 2: case 3:
                                 select = option;
                                 validity = true;
-                                run = false;
+                                result = BusesDAO.update(select, bus.getPlateno(),choice,categoryMode);
+                                if (result > 0) System.out.println("Successfully updated info");
                                 break;
                             case 0:
                                 validity = true;
                                 break; 
                             default:
-                                System.out.println("Invalid input, please try again.");
+                                System.out.println("[!] Invalid input, please try again.");
                         }
                     } while (validity == false);
                     break;
                 case 4: 
                     System.out.printf("Input measurements for %s: ", bus.getbustype().equals("Seated") ? "Seat Pitch (cm)" : "Berth Length (cm)");
-                    select = input.nextLine();
                     switch (bus.getbustype()) {
                         default: case "Seated":
                             categoryMode = 1;
@@ -599,12 +619,22 @@ public class BusesRecord {
                             categoryMode = 2;
                             break;
                     }
-                    run = false;
+                    validity = false;
+                    select = input.nextLine();
+                    if (Double.parseDouble(select) > 0) validity = true;
+                    
+                    if (validity) {
+                        result = BusesDAO.update(select, bus.getPlateno(),choice,categoryMode);
+                        if (result > 0) System.out.println("Successfully updated info");
+                    }
+                    else {
+                        System.out.println("[!] Invalid input!");
+                    }
+
                     break;
                 case 5: 
                     // also also simple
                     System.out.printf("Input measurements for %s: ", bus.getbustype().equals("Seated") ? "Maximum Seat Reclin (deg)" : "Berth Width (cm)");
-                    select = input.nextLine();
                     switch (bus.getbustype()) {
                         default: case "Seated":
                             categoryMode = 1;
@@ -613,7 +643,18 @@ public class BusesRecord {
                             categoryMode = 2;
                             break;
                     }
-                    run = false;
+                    validity = false;
+                    select = input.nextLine();
+                    if (categoryMode == 1 && Double.parseDouble(select) >= 0 && Double.parseDouble(select) <= 180.0) validity = true;
+                    else if (categoryMode == 2 && Double.parseDouble(select) > 0) validity = true;
+                    
+                    if (validity) {
+                        result = BusesDAO.update(select, bus.getPlateno(),choice,categoryMode);
+                        if (result > 0) System.out.println("Successfully updated info");
+                    }
+                    else {
+                        System.out.println("[!] Invalid input!");
+                    }
                     break;
                 case 0:
                     goback = true;
@@ -621,14 +662,10 @@ public class BusesRecord {
                     break;
 
                 default:
-                    System.out.println("Invalid input, please try again.");
+                    System.out.println("[!] Invalid input, please try again.");
             }
         }
-        if (goback) {
-            return;
-        }
 
-        BusesDAO.update(select, bus.getPlateno(),choice,categoryMode);
         ArrayList<Buses> temp = BusesDAO.getmatches(bus.getPlateno(), 1);
         bus = temp.get(0);
         bus = BusesDAO.getSubtable(bus);
@@ -793,7 +830,7 @@ public class BusesRecord {
                         try {
                             startDate = Inspections.getLocalDate(date);
                         } catch (DateTimeParseException e) {
-                            System.out.println("\nInvalid input.\n");
+                            System.out.println("\n[!] Invalid input.\n");
                         }
                         if (startDate != null) {
                             validity = true;
@@ -809,7 +846,7 @@ public class BusesRecord {
                         try {
                             endDate = Inspections.getLocalDate(date);
                         } catch (DateTimeParseException e) {
-                            System.out.println("\nInvalid input.\n");
+                            System.out.println("\n[!] Invalid input.\n");
                         }
                         
                         if (endDate != null) {
@@ -846,7 +883,7 @@ public class BusesRecord {
                                 validity = true;
                                 break;
                             default:
-                                System.out.println("Invalid input, please try again.");
+                                System.out.println("[!] Invalid input, please try again.");
                                 break;
                         }
                     } 
@@ -887,7 +924,7 @@ public class BusesRecord {
         // get Bus
         do {
             ArrayList<Buses> busList = fleetTripSummary();
-            if (busList.size() == 0) {
+            if (busList == null || busList.size() == 0) {
                 System.out.println("No buses found!");
                 return null;
             }

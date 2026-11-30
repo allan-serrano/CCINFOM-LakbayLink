@@ -41,7 +41,7 @@ public class Inspections {
 		try {
 			localDate = LocalDate.parse(input.trim(),formatter);
 		} catch (DateTimeParseException e) {
-			System.out.println("Invalid format! Example: 2026-11-29 17:45");
+			System.out.println("[!] Invalid format! Format must be like: 2026-11-29");
 		}
 
 		return localDate;

@@ -150,7 +150,7 @@ public class InspectionsDAO {
 			LocalDate checkdt = results.getObject("checkdt",LocalDate.class);
 			String checker = results.getString("checker");
 			String result = results.getString("result");
-			String note = results.getString("note");
+			String note = results.getString("notes");
 			
 			sleeperChecks.add(new Inspections(checkno,plateno,checkdt,checker,result,note));
 		}

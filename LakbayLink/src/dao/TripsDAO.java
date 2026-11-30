@@ -34,7 +34,7 @@ public class TripsDAO{
             FROM trips
             WHERE tripno LIKE 'TRP-%'
             """;
-        try (PreparedStatement ps = getConn().prepareStatement(sql);
+        try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             int next = 1;
             if (rs.next()) {
@@ -42,7 +42,7 @@ public class TripsDAO{
             }
             return String.format("TRP-%05d", next);
         }
-     	return null;
+     	// return null;
     }
 	
     public static Trips getTripByNo(String tripNo) throws SQLException {
@@ -51,7 +51,7 @@ public class TripsDAO{
             FROM trips
             WHERE tripno = ?
             """;
-        try (PreparedStatement ps = getConn().prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, tripNo);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -65,28 +65,28 @@ public class TripsDAO{
     //Use this for selecting a particular trip
     
     //Create Function, returns a bool of True 
-    public static boolean createTrip(String plateno, String orgcode, String dstcode, LocalDateTime departs, LocalDateTime arrives, BigDecimal fare, String statusno) throws SQLException {
+    // public static boolean createTrip(String plateno, String orgcode, String dstcode, LocalDateTime departs, LocalDateTime arrives, BigDecimal fare, String statusno) throws SQLException {
         
-        String newTripno = nextTripNo();
-        trip.setTripno(newTripno);
-        String sql = """
-                    INSERT INTO trips (tripno, plateno, orgcode,
-                                       dstcode, departs, arrive, fare, tripstat)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Scheduled')
-                    """;
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-                ps.setString(1, newTripno);
-                ps.setString(2, trip.getPlateno());
-                ps.setString(3, trip.getOrgcode()); 
-                ps.setString(4, trip.getDstcode()); 
-                ps.setObject(5, trip.getDeparts());
-                ps.setObject(6, trip.getArrives());
-                ps.setBigDecimal(7, trip.getFare());
-                ps.setString(8, trip.getStatusno());
+    //     String newTripno = nextTripNo();
+    //     trip.setTripno(newTripno);
+    //     String sql = """
+    //                 INSERT INTO trips (tripno, plateno, orgcode,
+    //                                    dstcode, departs, arrive, fare, tripstat)
+    //                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Scheduled')
+    //                 """;
+    //     try (PreparedStatement ps = connection.prepareStatement(sql)) {
+    //             ps.setString(1, newTripno);
+    //             ps.setString(2, trip.getPlateno());
+    //             ps.setString(3, trip.getOrgcode()); 
+    //             ps.setString(4, trip.getDstcode()); 
+    //             ps.setObject(5, trip.getDeparts());
+    //             ps.setObject(6, trip.getArrives());
+    //             ps.setBigDecimal(7, trip.getFare());
+    //             ps.setString(8, trip.getStatusno());
                 
-                return ps.executeUpdate()>0 ;
-        }
-    }
+    //             return ps.executeUpdate()>0 ;
+    //     }
+    // }
     
     //Find similar trips
     public static ArrayList<Trips> searchTrips(String tripNo, String opname, String orgCode, 
@@ -94,9 +94,9 @@ public class TripsDAO{
 
         StringBuilder sql = new StringBuilder(
             "SELECT t.tripno, t.plateno, t.orgcode, t.dstcode, t.departs, t.arrives, t.fare, t.tripstatno "
-            +"FROM trips t"
-            +"JOIN buses b ON t.plateno = b.plateno"
-            +"JOIN operators o on b.opno = o.opno"
+            +"FROM trips t "
+            +"JOIN buses b ON t.plateno = b.plateno "
+            +"JOIN operators o on b.opno = o.opno "
             + "WHERE 1=1 "
         );
         List<Object> params = new ArrayList<>();
@@ -106,7 +106,7 @@ public class TripsDAO{
             params.add(tripNo);
         }
 		if (plateno != null) {
-            sql.append("AND t.plateno = ?");
+            sql.append("AND t.plateno = ? ");
             params.add(plateno);
         }
         if (orgCode != null) {
@@ -197,7 +197,7 @@ public class TripsDAO{
         ps.setTimestamp(11, Timestamp.valueOf(original.getDeparts()));
         ps.setTimestamp(12, Timestamp.valueOf(original.getArrives()));
         ps.setBigDecimal(13, original.getFare());
-        ps.setString(14, original.getStatusno());
+        ps.setString(14, original.getStatusref());
             return ps.executeUpdate() > 0;
     }
 
@@ -246,8 +246,8 @@ public class TripsDAO{
                     """;                                                    
             PreparedStatement ps = connection.prepareStatement(sql); 
             ps.setString(1, plateNo);
-            ps.setTimestamp(2, valueOf(arrives));
-            ps.setTimestamp(3, valueOf(departs));
+            ps.setTimestamp(2, Timestamp.valueOf(arrives));
+            ps.setTimestamp(3, Timestamp.valueOf(departs));
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() && rs.getInt(1) > 0;
             }

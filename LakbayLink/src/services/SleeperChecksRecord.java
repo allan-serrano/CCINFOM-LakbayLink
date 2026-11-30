@@ -542,6 +542,9 @@ public class SleeperChecksRecord {
 
         // TODO: add deletion checks
         // If a trip used this to allow a sleeper bus.
+        // Get the first trip that uses this bus after this check's date.
+        // now get all the checks between this and that trip, 
+        // if there is none between. Then this check was used to validate that trip.
         
         while (true) {
             Inspections.displayInfoHeader();

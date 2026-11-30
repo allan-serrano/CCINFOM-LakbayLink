@@ -18,6 +18,7 @@ public class BusesRecord {
         BusesDAO.setConnection();
         OperatorsDAO.setConnection();
         InspectionsDAO.setConnection();
+        TripsDAO.setConnection();
         boolean run = true;
         while (run) {
             System.out.println("Enter Choice: ");
@@ -130,6 +131,7 @@ public class BusesRecord {
                     busList.get(i).displaySimpleInfo();
                 }
                 System.out.printf("[%3d] Cancel\n",0);
+                System.out.println("Input [] of the chosen buses: ");
 
                 busSelect = Integer.parseInt(input.nextLine());
                 if (busSelect <= 0) {
@@ -472,7 +474,12 @@ public class BusesRecord {
         boolean checkRestricted = false;
         boolean restricted = false;
 
-        // TODO: Restrict based on trips
+        // Restrictions based on trips
+        ArrayList<Trips> trips = null;
+        trips = TripsDAO.searchTrips(null, null, null, null, null, null, null, null, null, bus.getPlateno());
+        if (trips.size() > 0) {
+            restricted = true;
+        }
         // Restriction based on sleeper Inspections
         ArrayList<Inspections> inspects = null;
         if (bus.getbustype().equals("Sleeper")) {
@@ -703,8 +710,13 @@ public class BusesRecord {
 
         boolean restricted = false;
 
-        // TODO: add deletion checks
+        // deletion checks
         // if trips were sent
+        ArrayList<Trips> trips = null;
+        trips = TripsDAO.searchTrips(null, null, null, null, null, null, null, null, null, bus.getPlateno());
+        if (trips.size() > 0) {
+            restricted = true;
+        }
         // Restriction based on sleeper Inspections
         ArrayList<Inspections> inspects = null;
         if (bus.getbustype().equals("Sleeper")) {

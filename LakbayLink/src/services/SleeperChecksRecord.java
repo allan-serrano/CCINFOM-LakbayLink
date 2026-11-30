@@ -20,7 +20,6 @@ public class SleeperChecksRecord {
             System.out.println("[2] Search Records");
             System.out.println("[3] Update Record");
             System.out.println("[4] Delete Record");
-            System.out.println("[5] Fleet Assignment Summary");
             System.out.println("[0] Return");
             System.out.print("Enter Choice: ");
             int choice = Integer.parseInt(input.nextLine());
@@ -64,10 +63,10 @@ public class SleeperChecksRecord {
                 return null;
             }
             else {
-                Buses.displayInfoHeader();
+                Buses.displaySimplifiedHeader();
                 for (int i = 0;i<busList.size();i++) {
                     System.out.printf("[%3d] ",i+1);
-                    busList.get(i).displayBusInfo();
+                    busList.get(i).displaySimpleInfo();
                 }
                 System.out.printf("[%3d] Cancel\n",0);
 

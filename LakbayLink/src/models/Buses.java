@@ -65,12 +65,19 @@ public class Buses {
 		return berthwid;
 	}
 
-	public static void displayInfoHeader() {
-		System.out.printf("%-10s | %-10s | %-10s | %-10s | %-5s | %-10s |%-8s|%-8s|%-8s|%-8s| \n", "plateno", "opno", "fleetno", "Type", "cap", "busstat", "pitchcm", "recldeg", "berthlen", "berthwid");
+	public static void displayInfoHeader(String type) {
+		System.out.printf("%-10s | %-10s | %-10s | %-10s | %-5s | %-10s ", "plateno", "opno", "fleetno", "Type", "cap", "busstat");
+		if (type.toLowerCase().equals("seated")) System.out.printf("|%-8s|%-8s \n","pitchcm", "recldeg");
+		if (type.toLowerCase().equals("sleeper")) System.out.printf("|%-8s|%-8s \n","berthlen", "berthwid");
+	}
+	public static void displayInfoHeader(int type) {
+		System.out.printf("%-10s | %-10s | %-10s | %-10s | %-5s | %-10s ", "plateno", "opno", "fleetno", "Type", "cap", "busstat");
+		if (type == 1) System.out.printf("|%-8s|%-8s \n","pitchcm", "recldeg");
+		if (type == 2) System.out.printf("|%-8s|%-8s \n","berthlen", "berthwid");
 	}
 
 	public static void displaySimplifiedHeader() {
-		System.out.printf("%-10s | %-10s | %-10s | %-10s | %-5s | %-10s |%-8s|%-8s|%-8s|%-8s| \n", "plateno", "opno", "fleetno", "Type", "cap", "busstat", "pitchcm", "recldeg", "berthlen", "berthwid");
+		System.out.printf("%-10s | %-10s | %-10s \n", "plateno", "opno", "fleetno");
 	}
 
 	public static void previewBusInfo(String plateno, String opno, String fleetno, int bustype, int capacity, int busstat, double info1, double info2) {
@@ -85,20 +92,18 @@ public class Buses {
 			case 3: status = "Retired"; break;
 		}
 		System.out.printf("%-10s | %-10s | %-10s | %-10s | %-5d | %-10s | ", plateno, opno, fleetno, type, capacity, status);
-		if (bustype == 1) System.out.printf("%-6.2f | %-6.2f | %-6.2s | %-6.2s \n", info1, info2, "NULL", "NULL");
-		if (bustype == 2) System.out.printf("%-6.2s | %-6.2s | %-6.2f | f-6.2f \n", "NULL", "NULL", info1, info2);
+		if (bustype == 1) System.out.printf("%-6.2f | %-6.2f \n", info1, info2);
+		if (bustype == 2) System.out.printf("%-6.2f | f-6.2f \n", info1, info2);
 	}
 
 	public void displayBusInfo() {
 		System.out.printf("%-10s | %-10s | %-10s | %s-10 | %-5d | %-10s | ", plateno, opno, fleetno, bustype, capacity, busstat);
-		if (this.bustype.equals("Seated") || this.bustype.equals("seated")) System.out.printf("%-6.2f | %-6.2f | %-6.2s | %-6.2s \n", pitchcm, recldeg, "NULL", "NULL");
-		if (this.bustype.equals("Sleeper") || this.bustype.equals("sleeper")) System.out.printf("%-6.2s | %-6.2s | %-6.2f | f-6.2f \n", "NULL", "NULL", berthlen, berthwid);
+		if (this.bustype.equals("Seated") || this.bustype.equals("seated")) System.out.printf("%-6.2f | %-6.2f\n", pitchcm, recldeg);
+		if (this.bustype.equals("Sleeper") || this.bustype.equals("sleeper")) System.out.printf("%-6.2f | f-6.2f \n", berthlen, berthwid);
 	}
 
 	public void displaySimpleInfo() {
-		System.out.printf("%-10s | %-10s | %-10s | %s-10 | %-5d | %-10s | ", plateno, opno, fleetno, bustype, capacity, busstat);
-		if (this.bustype.equals("Seated") || this.bustype.equals("seated")) System.out.printf("%-6.2f | %-6.2f | %-6.2s | %-6.2s \n", pitchcm, recldeg, "NULL", "NULL");
-		if (this.bustype.equals("Sleeper") || this.bustype.equals("sleeper")) System.out.printf("%-6.2s | %-6.2s | %-6.2f | f-6.2f \n", "NULL", "NULL", berthlen, berthwid);
+		System.out.printf("%-10s | %-10s | %-10s\n", plateno, opno, fleetno);
 	}
 
 	public void setPlateno(String plateno) {this.plateno = plateno;}

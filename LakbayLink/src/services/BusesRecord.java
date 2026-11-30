@@ -32,9 +32,9 @@ public class BusesRecord {
                     break;
                 case 2: 
                     Buses bus = getBuses();
-                    Buses.displayInfoHeader();
+                    Buses.displayInfoHeader(bus.getbustype());
                     bus.displayBusInfo();
-                    
+
                     break;
                 case 3:
                     update();
@@ -229,7 +229,7 @@ public class BusesRecord {
 
         // Previews output table
         System.out.println("Preview:");
-        Buses.displayInfoHeader();
+        Buses.displayInfoHeader(bustype);
         Buses.previewBusInfo(plateno, opno, fleetno, bustype, capacity, busstat, info1, info2);
         System.out.println("Is this correct? [Y/N]");
         String ans;
@@ -392,6 +392,7 @@ public class BusesRecord {
         if (bus == null) {
             return;
         }
+        bus = BusesDAO.getSubtable(bus);
 
         boolean restricted = false;
 
@@ -404,7 +405,7 @@ public class BusesRecord {
                 break;
             }
 
-            Buses.displayInfoHeader();
+            Buses.displayInfoHeader(bus.getbustype());
             bus.displayBusInfo();
             System.out.println("Update: ");
             if (!restricted) {
@@ -565,13 +566,14 @@ public class BusesRecord {
         if (bus == null) {
             return;
         }
+        bus = BusesDAO.getSubtable(bus);
 
         // TODO: add deletion checks
         // if trips were sent
         // if sleeper, if inspected
         
         while (true) {
-            Buses.displayInfoHeader();
+            Buses.displayInfoHeader(bus.getbustype());
             bus.displayBusInfo();
             System.out.print("Will you delete this bus? (Y/N): ");
             select = input.nextLine().toUpperCase();

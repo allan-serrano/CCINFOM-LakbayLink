@@ -58,7 +58,7 @@ public class BusesRecord {
                     run = false;
                     break;
                 default:
-                    System.out.println("Invalid input try again");
+                    System.out.println("[!] Invalid input, please try again.");
             }
         }
         
@@ -101,10 +101,10 @@ public class BusesRecord {
                         }
                         else if (selection.equals("N"))
                             return null;
-                        else System.out.println("Invalid input! Please try again.");
+                        else System.out.println("[!] Invalid input! Please try again.");
                     }
                 }
-            if (!validity)System.out.println("Invalid input, please try again.");
+            if (!validity)System.out.println("[!] Invalid input, please try again.");
         } while (validity == false);
         return opno;
     }
@@ -151,7 +151,7 @@ public class BusesRecord {
                         }
                         else if (select.equals("N"))
                             return null;
-                        else System.out.println("Invalid input! Please try again.");
+                        else System.out.println("[!] Invalid input! Please try again.");
                     }
                 }
             }
@@ -189,7 +189,7 @@ public class BusesRecord {
                 validity = true;
             }
             else {
-                System.out.println("This registration plate has already been registered!");
+                System.out.println("[!] This registration plate has already been registered!");
                 return;
             }
         } while (!validity);
@@ -198,7 +198,7 @@ public class BusesRecord {
         // Ensures that fleet number is not duplicated in the same operator
         validity = false;
         do {
-            System.out.println("Input Fleet Number: ");
+            System.out.print("Input Fleet Number: ");
             fleetno = input.nextLine();
             try { 
                 fleetno = String.format("FL-%03d", Integer.parseInt(fleetno.trim()));
@@ -215,7 +215,7 @@ public class BusesRecord {
                     validity = true;
                 }
                 else {
-                    System.out.println("This operator already runs this fleet number!");
+                    System.out.println("[!] This operator already runs this fleet number!");
                     return;
                 }
             }
@@ -228,12 +228,12 @@ public class BusesRecord {
             System.out.println("Bus Types: ");
             System.out.println("[1] Seated ");
             System.out.println("[2] Sleeper ");
-            System.out.println("Input Bus Type: ");
+            System.out.print("Input Bus Type: ");
             int choice = Integer.parseInt(input.nextLine());
             switch (choice) {
                 case 1: case 2: bustype = choice; run = false; break;
                 default:
-                    System.out.println("Invalid input, please try again.");
+                    System.out.println("[!] Invalid input, please try again.");
             }
         }
 
@@ -259,6 +259,7 @@ public class BusesRecord {
                 info2 = Double.parseDouble(input.nextLine());
                 if (info1 > 0 && info2 > 0) validity = true;
             }
+            if (!validity) System.out.print("[!] Invalid input, please try again. ");
         } while (!validity);
         
 
@@ -272,7 +273,7 @@ public class BusesRecord {
             System.out.println("[1] Active ");
             System.out.println("[2] Maintenance ");
             System.out.println("[3] Retired ");
-            System.out.println("Input Bus Type: ");
+            System.out.print("Input Bus Type: ");
             int choice = Integer.parseInt(input.nextLine());
             switch (choice) {
                 case 1: case 2: case 3: busstat = choice; validity = true; break;
@@ -285,7 +286,7 @@ public class BusesRecord {
         System.out.println("Preview:");
         Buses.displayInfoHeader(bustype);
         Buses.previewBusInfo(plateno, opno, fleetno, bustype, capacity, busstat, info1, info2);
-        System.out.println("Is this correct? [Y/N]");
+        System.out.print("Is this correct? [Y/N]");
         String ans;
 
         // Will this be pushed?
@@ -302,7 +303,7 @@ public class BusesRecord {
                     run = false;
                     break;
                 default:
-                    System.out.println("Invalid input! Please try again!");
+                    System.out.println("[!] Invalid input! Please try again!");
                     break;
             }
         }
@@ -346,14 +347,22 @@ public class BusesRecord {
                 case 1: 
                     System.out.print("Search Plate Number: ");
                     String plateno = input.nextLine();
-                    buses = BusesDAO.getmatches(plateno, choice);
-                    run = false;
+                    try {
+                        buses = BusesDAO.getmatches(plateno, choice);
+                        run = false;
+                    } catch (SQLException e) {
+                        System.out.print("[!] No bus found!");
+                    }
                     break;
 
                 case 2:
                     System.out.print("Input operator name: ");
                     String operator = input.nextLine();
-                    buses = BusesDAO.getmatches(operator, choice);
+                    try {
+                        buses = BusesDAO.getmatches(operator, choice);
+                    } catch (SQLException e) {
+                        System.out.print("[!] No bus found!");
+                    }
                     run = false;
                     break;
 
@@ -394,7 +403,7 @@ public class BusesRecord {
                                 validity = true;
                                 break; 
                             default:
-                                System.out.println("Invalid input, please try again.");
+                                System.out.println("[!] Invalid input, please try again.");
                         }
                         if (goback) {
                             goback = false;
@@ -422,7 +431,7 @@ public class BusesRecord {
                                 validity = true;
                                 break; 
                             default:
-                                System.out.println("Invalid input, please try again.");
+                                System.out.println("[!] Invalid input, please try again.");
                         }
                     } while (validity == false);
                     break;
@@ -432,7 +441,7 @@ public class BusesRecord {
                     break;
 
                 default:
-                    System.out.println("Invalid input, please try again.");
+                    System.out.println("[!] Invalid input, please try again.");
             }
         }
         if (goback) {
@@ -460,6 +469,7 @@ public class BusesRecord {
         }
         bus = BusesDAO.getSubtable(bus);
 
+        boolean checkRestricted = false;
         boolean restricted = false;
 
         // TODO: Restrict based on trips
@@ -468,7 +478,7 @@ public class BusesRecord {
         if (bus.getbustype().equals("Sleeper")) {
             inspects = InspectionsDAO.getmatches(bus.getPlateno(),2,null);
             if (inspects.size() > 0) {
-                restricted = true;
+                checkRestricted = true;
             }
         }
         
@@ -479,12 +489,16 @@ public class BusesRecord {
                 goback = false;
                 break;
             }
+            System.out.println("\n");
+            System.out.println("Update: ");
 
             Buses.displayInfoHeader(bus.getbustype());
             bus.displayBusInfo();
-            System.out.println("Update: ");
-            if (!restricted) {
+            
+            if (!(checkRestricted || restricted)) {
                 System.out.println("[1] Category ");
+            }
+            if (!restricted) {
                 System.out.println("[2] Capacity ");
             }
             
@@ -506,8 +520,8 @@ public class BusesRecord {
             switch (choice) {
                 case 1: // Update category
                     // check if bus has been used in trips
-                    if (restricted) {
-                        System.out.println("Cannot update Category as the bus has been used in trips.");
+                    if (checkRestricted || restricted) {
+                        System.out.println("[!] Cannot update Category as the bus has been used in trips.");
                     }
                     else {
                         // Updates the category assumes that there is no sleeper check hidged on this
@@ -664,6 +678,9 @@ public class BusesRecord {
                 default:
                     System.out.println("[!] Invalid input, please try again.");
             }
+            ArrayList<Buses> temp = BusesDAO.getmatches(bus.getPlateno(), 1);
+            bus = temp.get(0);
+            bus = BusesDAO.getSubtable(bus);
         }
 
         ArrayList<Buses> temp = BusesDAO.getmatches(bus.getPlateno(), 1);

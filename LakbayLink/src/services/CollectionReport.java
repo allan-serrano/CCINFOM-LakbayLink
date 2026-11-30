@@ -113,7 +113,7 @@ public class CollectionReport {
 						+ "\nRECORDED COLLECTION SUMMARY"
 						+ "\n===========================");
 
-		// all operators, including Inactive ones: historical collections must stay reportable
+		// all operators, including inactive ones
 		ArrayList<Operators> operators = OperatorsDAO.getMatches(null, 0);
 		if (operators.isEmpty()) {
 			System.out.println("\n[!] Report cannot be generated as there are no registered operators.");

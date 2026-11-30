@@ -395,7 +395,7 @@ public class PassengerRecords {
         int minThreshold = 0;
         
 		System.out.println("\n=========================="
-				+ "\nPassenger Booking Activity"
+				+ "\nPASSENGER BOOKING ACTIVITY"
 				+ "\n=========================="
 				+ "\n\nInput specified booking period");
 		

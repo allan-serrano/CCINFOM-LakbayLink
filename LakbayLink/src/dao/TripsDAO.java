@@ -103,7 +103,7 @@ public class TripsDAO{
     }
     
     //Find similar trips
-    public static ArrayList<Trips> searchTrips(String tripNo, plateno, String orgcode, 
+    public static ArrayList<Trips> searchTrips(String tripNo,String plateNo, String orgCode, 
             String dstCode, LocalDate startDate, LocalDate endDate, String statNo, String excludeStatNo) throws SQLException {
 
         StringBuilder sql = new StringBuilder(
@@ -116,7 +116,7 @@ public class TripsDAO{
             sql.append("AND tripno = ? ");
             params.add(tripNo);
         }
-        if plateNo != null{
+        if(plateNo != null){
 			sql.append("AND plateno = ?");
 			params.add(plateNo);
 			
@@ -260,6 +260,10 @@ public class TripsDAO{
     //Helps to 
 
 }
+
+    
+   
+
 
     
    

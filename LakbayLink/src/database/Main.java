@@ -14,10 +14,12 @@ public class Main {
 			// get username
 			System.out.print("Username: ");
 			String username = scan.nextLine();
+			username = "root";
 							
 			// get password
 			System.out.print("Password: ");
 			String password = scan.nextLine();
+			password = "9201586131";
 			
 			try {
 				DBConnection.setUser(username, password);

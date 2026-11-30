@@ -34,8 +34,10 @@ public class BusesRecord {
                     break;
                 case 2: 
                     Buses bus = getBuses();
+                    bus = BusesDAO.getSubtable(bus);
                     Buses.displayInfoHeader(bus.getbustype());
                     bus.displayBusInfo();
+                    // TODO: IF SEATED GET SLEEPER CHECK RECORDS
 
                     break;
                 case 3:
@@ -172,7 +174,7 @@ public class BusesRecord {
         }
         
 
-        // TODO: Error handle duplicate plateno
+        // Error handle duplicate plateno
         validity = false;
         do {
             System.out.print("Input Registration Plate: ");
@@ -188,19 +190,29 @@ public class BusesRecord {
         } while (!validity);
         
 
-        // TODO: Ensure that fleet number is not duplicated in the same operator
+        // Ensures that fleet number is not duplicated in the same operator
         validity = false;
         do {
             System.out.println("Input Fleet Number: ");
             fleetno = input.nextLine();
-            fleetno = String.format("FL-%03d", Integer.parseInt(fleetno.trim()));
-            test = BusesDAO.opnoFleetValidation(opno, fleetno);
-            if (test.size() == 0) {
-                validity = true;
+            try { 
+                fleetno = String.format("FL-%03d", Integer.parseInt(fleetno.trim()));
+                validity =true;
+            } catch (NumberFormatException e) {
+                if (!fleetno.substring(0,3).equals("FL-")) {
+                    validity = true;
+                }
             }
-            else {
-                System.out.println("This operator already runs this fleet number!");
-                return;
+
+            if (validity) {
+                test = BusesDAO.opnoFleetValidation(opno, fleetno);
+                if (test.size() == 0) {
+                    validity = true;
+                }
+                else {
+                    System.out.println("This operator already runs this fleet number!");
+                    return;
+                }
             }
         } while (!validity);
         
@@ -330,14 +342,25 @@ public class BusesRecord {
                     System.out.print("Input operator name: ");
                     String operator = input.nextLine();
                     buses = BusesDAO.getmatches(operator, choice);
+                    run = false;
                     break;
 
                 case 3: 
-                    System.out.print("Search Fleet Number: ");
+                    validity = false;
+                    System.out.print("Input Fleet Number: ");
                     String fleetno = input.nextLine();
-                    fleetno = String.format("FL-%03d", Integer.parseInt(fleetno.trim()));
-                    buses = BusesDAO.getmatches(fleetno, choice);
-            
+                    try {
+                        fleetno = String.format("FL-%03d", Integer.parseInt(fleetno.trim()));
+                        validity = true;
+                    } catch (NumberFormatException e) {
+                        if (!fleetno.substring(0,3).equals("FL-")) {
+                            validity = true;
+                        }
+                    }
+                    if (validity) {
+                        buses = BusesDAO.getmatches(fleetno, choice);
+                        run = false;
+                    }
                     break;
 
                 case 4: 
@@ -458,7 +481,6 @@ public class BusesRecord {
             System.out.println("Input choice: ");
 
             choice = Integer.parseInt(input.nextLine());
-            search();
             switch (choice) {
                 case 1: // Update category
                     // check if bus has been used in trips
@@ -492,6 +514,7 @@ public class BusesRecord {
                         BusesDAO.delete(bus.getPlateno(),2);
 
                         // Prompts user for new measurements for x category.
+                        // TODO: Validation for measurement input
                         double info1 = 0.0, info2 = 0.0;
                         if (Integer.parseInt(select) == 1) {
                             System.out.print("Input Seat Pitch (cm): ");
@@ -500,7 +523,8 @@ public class BusesRecord {
                             System.out.print("Input Maximum recline angle (degrees): ");
                             info2 = Double.parseDouble(input.nextLine());
                         }
-
+                        
+                        // TODO: Validation for measurement input
                         if (Integer.parseInt(select) == 2) {
                             System.out.print("Input Berth Length (cm): ");
                             info1 = Double.parseDouble(input.nextLine());
@@ -583,8 +607,14 @@ public class BusesRecord {
                     System.out.println("Invalid input, please try again.");
             }
         }
+        if (goback) {
+            return;
+        }
 
         BusesDAO.update(select, bus.getPlateno(),choice,categoryMode);
+        ArrayList<Buses> temp = BusesDAO.getmatches(bus.getPlateno(), 1);
+        Buses.displayInfoHeader(temp.get(0).getbustype());
+        temp.get(0).displayBusInfo();
 
     }
     

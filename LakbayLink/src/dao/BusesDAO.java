@@ -194,7 +194,7 @@ public class BusesDAO {
 				break;
 
 			case 2:
-				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN operator o ON o.opno = b.opno WHERE operator LIKE ?"); 
+				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN operators o ON o.opno = b.opno WHERE opname LIKE ?"); 
 				statement.setString(1,"%" + input + "%");
 				break;
 
@@ -204,7 +204,7 @@ public class BusesDAO {
 				break;
 
 			case 4:
-				statement = connection.prepareStatement("SELECT * FROM buses WHERE bustype = '?'"); 
+				statement = connection.prepareStatement("SELECT * FROM buses WHERE bustype = ?"); 
 				int type = Integer.parseInt(input);
 				switch(type) { // 1 = Seated, 2 = Sleeper
 					case 1: statement.setString(1, "Seated"); break;
@@ -212,7 +212,7 @@ public class BusesDAO {
 				}
 				break;
 			case 5:
-				statement = connection.prepareStatement("SELECT * FROM buses WHERE busstat = '?'"); 
+				statement = connection.prepareStatement("SELECT * FROM buses WHERE busstat = ?"); 
 				int status = Integer.parseInt(input);
 				switch(status) { // 1 = Active, 2 = Maintenance, 3 = Retired
 					case 1: statement.setString(1, "Active"); break;
@@ -248,7 +248,7 @@ public class BusesDAO {
 		ArrayList<Buses> buses = new ArrayList<Buses>();
 		statement = connection.prepareStatement("SELECT * FROM buses WHERE opno = ? AND fleetno = ?"); 
 		statement.setString(1,opno);
-		statement.setString(1,fleetno);
+		statement.setString(2,fleetno);
 
 		ResultSet result = statement.executeQuery();
 		while (result.next()) {
@@ -402,12 +402,12 @@ public class BusesDAO {
 		// 5: Search via status
 		switch (bus.getbustype()) {
 			case "Seated":
-				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN seated s ON b.plateno = s.plateno WHERE plateno = ?"); 
+				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN seated s ON b.plateno = s.plateno WHERE b.plateno = ?"); 
 				statement.setString(1,bus.getPlateno());
 				break;
 
 			case "Sleeper":
-				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN sleeper sl ON b.plateno = sl.plateno WHERE plateno = ?"); 
+				statement = connection.prepareStatement("SELECT * FROM buses b LEFT JOIN sleeper sl ON b.plateno = sl.plateno WHERE b.plateno = ?"); 
 				statement.setString(1,bus.getPlateno());
 				break;
 		}
@@ -512,14 +512,17 @@ public class BusesDAO {
 				statement = connection.prepareStatement("DELETE FROM sleeper WHERE plateno = ?;");
 				statement.setString(1,plateno);
 				statement.executeUpdate();
+				break;
 			case 1:
 				statement = connection.prepareStatement("DELETE FROM seated WHERE plateno = ?;");
 				statement.setString(1,plateno);
 				result = statement.executeUpdate();
+				break;
 			case 2:
 				statement = connection.prepareStatement("DELETE FROM sleeper WHERE plateno = ?;");
 				statement.setString(1,plateno);
 				result = statement.executeUpdate();
+				break;
 		}
 
 		statement.close();

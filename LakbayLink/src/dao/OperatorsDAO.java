@@ -8,6 +8,7 @@ import java.util.ArrayList;
 
 import database.DBConnection;
 import models.Operators;
+import models.Passengers;
 
 public class OperatorsDAO {
 	private static Connection connection = null;
@@ -43,6 +44,43 @@ public class OperatorsDAO {
 		
 		// convert data to objects
 		// we do this to prevent data leakage from not closing statements
+		ArrayList<Operators> operators = new ArrayList<Operators>();
+		while (results.next()) {
+			String opno = results.getString("opno");
+			String opname = results.getString("opname");
+			String phone = results.getString("phone");
+			String opstat = results.getString("opstat");
+			
+			operators.add(new Operators(opno, opname, phone, opstat));
+		}
+		
+		statement.close();
+		return operators;
+	}
+
+	public static ArrayList<Operators> getMatches(String input, int choice) throws SQLException {
+		PreparedStatement statement;
+		
+		// 1: Search by operator Status
+		// 2: Search by opno
+		// 0: get ALL
+		switch (choice) {
+			case 1:
+		        statement = connection.prepareStatement("SELECT * FROM operators WHERE opno = ?");
+		        statement.setString(1, input);
+		        break;
+		    case 2:
+				// Statuses are "Active" or "Inactive"
+		        statement = connection.prepareStatement("SELECT * FROM operators WHERE opstat = ?");
+		        statement.setString(1, input);
+		        break;
+		    default: case 0:
+		        statement = connection.prepareStatement("SELECT * FROM operators");
+		        break;
+		}
+		
+		ResultSet results = statement.executeQuery();
+		
 		ArrayList<Operators> operators = new ArrayList<Operators>();
 		while (results.next()) {
 			String opno = results.getString("opno");

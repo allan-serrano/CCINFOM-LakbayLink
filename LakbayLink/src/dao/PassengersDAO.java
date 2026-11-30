@@ -112,6 +112,7 @@ public class PassengersDAO {
 		statement.setString(1, id);
 		
 		statement.executeUpdate();
+		statement.close();
 	}
 	
 	public static ArrayList<Passengers> retrieveReport1(LocalDate start, LocalDate end, int minimum) throws SQLException {
@@ -142,6 +143,7 @@ public class PassengersDAO {
 			if (bookingcount >= minimum) passengers.add(new Passengers(passno, fullname, bookingcount));
 		}
 		
+		statement.close();
 		return passengers;
 	}
 	
@@ -153,8 +155,8 @@ public class PassengersDAO {
 		        statement = connection.prepareStatement(
 		                "SELECT 	passno, fullname, phone, email "
 		        	   +"FROM 		passengers "
-		        	   +"WHERE passno = ? "
-		        	   +"ORDER BY fullname, passno");
+		        	   +"WHERE 		passno = ? "
+		        	   +"ORDER BY 	fullname, passno");
 		        statement.setString(1, "%" + input + "%");
 		        break;
 		    case 2:

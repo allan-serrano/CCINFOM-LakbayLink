@@ -17,7 +17,7 @@ public class Trips {
     
     
     //Note: During Trips Creating in Service, it will be recorded with statno = "TS-01", which would be the "Scheduled"
-    public Trips(String tripno, String plateno, String orgcode, String dstcode, LocalDateTime departs, LocalDateTime arrives, BigDecimal fare, String statno){
+    public Trips(String tripno, String plateno, String orgcode, String dstcode, LocalDateTime departs, LocalDateTime arrives, BigDecimal fare){
         this.tripno = tripno;
         this.plateno = plateno;
         this.orgcode = orgcode;
@@ -25,7 +25,6 @@ public class Trips {
         this.departs = departs;
         this.arrives = arrives;
         this.fare = fare;
-        this.statno = statno;
     }
 
     public String getTripno() {

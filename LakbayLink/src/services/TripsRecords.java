@@ -412,7 +412,7 @@ public class TripsRecords {
         
         
         
-        //Printing out the terminal list
+        //Printing out the terminal list for easy access
         public static void locationList() throws SQLException{
             
             ArrayList<LocationRef> list = LocationRefDAO.getAllLocations();    
@@ -577,7 +577,7 @@ public class TripsRecords {
             System.out.println("[0] Cancel");
             String c = input.nextLine().trim();
 
-            if ("1".equals(c)) {
+            if ("1".equals(in)) {
                 if (now.isBefore(original.getDeparts())) {
                     System.out.println("Blocked: Cannot set to Departed before departure time.");
                     return;
@@ -586,8 +586,8 @@ public class TripsRecords {
                 if (tDAO.updateTripStatus(original.getTripno(), depNo, original.getStatusno())) {
                     System.out.println("Status updated to Departed.");
                 }
-            } else if ("2".equals(c)) {
-                // Uses BookingsDAO.countActiveByTrip(...)
+            } else if ("2".equals(in)) {
+                
                 if (BookingsDAO.countActiveByTrip(original.getTripno()) > 0) {
                     System.out.println("Cannot cancel trip while Reserved or Paid bookings remain.");
                     return;
@@ -647,7 +647,7 @@ public class TripsRecords {
             }
         }
 
-        // Optional Operator filter
+        // op
         String filterOpno = null;
         String filterOpName = null;
         String filterOpLabel = "All Operators";
@@ -671,7 +671,7 @@ public class TripsRecords {
             filterOpLabel = opIn + " (" + opName + ")";
         }
 
-        // Optional Origin & Destination filters
+        // org
         locationList();
         String filterOrg = null;
         System.out.print("Filter by Origin Terminal Code (blank for All): ");
@@ -683,7 +683,7 @@ public class TripsRecords {
             }
             filterOrg = orgIn;
         }
-
+        // dst
         String filterDst = null;
         System.out.print("Filter by Destination Terminal Code (blank for All): ");
         String dstIn = input.nextLine().trim().toUpperCase();
@@ -721,7 +721,7 @@ public class TripsRecords {
             }
         }
 
-        // Optional minimum occupied-seat count
+        // min seat
         Integer minOccupied = null;
         System.out.print("Minimum occupied seats (blank for no minimum, 0 to include empty trips): ");
         String minIn = input.nextLine().trim();
@@ -739,11 +739,11 @@ public class TripsRecords {
             }
         }
 
-        // Fetch matching trips via DAO
+        // trip from dao
         ArrayList<Trips> trips = TripsDAO.searchTrips(
                 null, filterOpName, filterOrg, filterDst, startDate, endDate, filterStatusNo, null, null);
 
-        // Sort by scheduled departure, then trip reference
+        // departs -> trip ref
         trips.sort(Comparator.comparing(Trips::getDeparts).thenComparing(Trips::getTripno));
 
         System.out.println("\n------------------------------------------------------------------------------------------------------------------------------------------");

@@ -494,7 +494,7 @@ public class TripsRecords {
                     status = "0".equals(hold) || hold.isEmpty() ? null : hold;
                     break;
                 case "7":
-                    ArrayList<Trips> matches = TripsDAO.searchTrips(null, operator, origin, destination, depL, depH, status, null, null);
+                    ArrayList<Trips> matches = TripsDAO.searchTrips(null, operator, origin, destination, depL, depH, status, null, null,null);
                     if (matches.isEmpty()) {
                         System.out.println("No matching trips found.");
                     } else {
@@ -575,9 +575,9 @@ public class TripsRecords {
             System.out.println("[1] Departed (only after departure time)");
             System.out.println("[2] Canceled (only when no active bookings remain)");
             System.out.println("[0] Cancel");
-            String in = input.nextLine().trim();
+            String c = input.nextLine().trim();
 
-            if ("1".equals(in)) {
+            if ("1".equals(c)) {
                 if (now.isBefore(original.getDeparts())) {
                     System.out.println("Blocked: Cannot set to Departed before departure time.");
                     return;
@@ -586,7 +586,7 @@ public class TripsRecords {
                 if (tDAO.updateTripStatus(original.getTripno(), depNo, original.getStatusref())) {
                     System.out.println("Status updated to Departed.");
                 }
-            } else if ("2".equals(in)) {
+            } else if ("2".equals(c)) {
                 
                 if (BookingsDAO.countActiveByTrip(original.getTripno()) > 0) {
                     System.out.println("Cannot cancel trip while Reserved or Paid bookings remain.");
@@ -620,7 +620,7 @@ public class TripsRecords {
 
         LocalDate startDate = null;
         while (startDate == null) {
-            System.out.print("Enter inclusive start departure date (yyyy-MM-dd) [0 to cancel]: ");
+            System.out.print("Enter departure date (yyyy-MM-dd) [0 to cancel]: ");
             String in = input.nextLine().trim();
             if ("0".equals(in)) return;
             try {
@@ -647,8 +647,9 @@ public class TripsRecords {
             }
         }
 
-        // Optional Operator filter
+        // op
         String filterOpno = null;
+        String filterOpName = null;
         String filterOpLabel = "All Operators";
         ArrayList<Operators> allOps = OperatorsDAO.getMatches("", 0);
         if (!allOps.isEmpty()) {
@@ -666,10 +667,11 @@ public class TripsRecords {
                 return;
             }
             filterOpno = opIn;
+            filterOpName = opName;
             filterOpLabel = opIn + " (" + opName + ")";
         }
 
-        // Optional Origin & Destination filters
+        // org
         locationList();
         String filterOrg = null;
         System.out.print("Filter by Origin Terminal Code (blank for All): ");
@@ -681,7 +683,7 @@ public class TripsRecords {
             }
             filterOrg = orgIn;
         }
-
+        // dst
         String filterDst = null;
         System.out.print("Filter by Destination Terminal Code (blank for All): ");
         String dstIn = input.nextLine().trim().toUpperCase();
@@ -698,10 +700,20 @@ public class TripsRecords {
         System.out.print("Select status option: ");
         String statChoice = input.nextLine().trim();
         String filterStatusName = null;
+        String filterStatusNo = null;
         switch (statChoice) {
-            case "1" -> filterStatusName = "Scheduled";
-            case "2" -> filterStatusName = "Departed";
-            case "3" -> filterStatusName = "Completed";
+            case "1" -> {
+                filterStatusName = "Scheduled";
+                filterStatusNo = tsrDAO.getStatusNoByName("Scheduled");
+            }
+            case "2" -> {
+                filterStatusName = "Departed";
+                filterStatusNo = tsrDAO.getStatusNoByName("Departed");
+            }
+            case "3" -> {
+                filterStatusName = "Completed";
+                filterStatusNo = tsrDAO.getStatusNoByName("Completed");
+            }
             case "0", "" -> filterStatusName = null;
             default -> {
                 System.out.println("Invalid status option.");
@@ -709,7 +721,7 @@ public class TripsRecords {
             }
         }
 
-        // Optional minimum occupied-seat count
+        // min seat
         Integer minOccupied = null;
         System.out.print("Minimum occupied seats (blank for no minimum, 0 to include empty trips): ");
         String minIn = input.nextLine().trim();
@@ -727,8 +739,12 @@ public class TripsRecords {
             }
         }
 
-        ArrayList<Object[]> rows = TripsDAO.generateOccupancyReport(
-                startDate, endDate, filterOpno, filterOrg, filterDst, filterStatusName, minOccupied);
+        // trip from dao
+        ArrayList<Trips> trips = TripsDAO.searchTrips(
+                null, filterOpName, filterOrg, filterDst, startDate, endDate, filterStatusNo, null, null,null);
+
+        // departs -> trip ref
+        trips.sort(Comparator.comparing(Trips::getDeparts).thenComparing(Trips::getTripno));
 
         System.out.println("\n------------------------------------------------------------------------------------------------------------------------------------------");
         System.out.println("REPORT 3: TRIP OCCUPANCY SUMMARY");
@@ -740,27 +756,62 @@ public class TripsRecords {
                 + " | Min Occupied=" + (minOccupied == null ? "None" : minOccupied));
         System.out.println("------------------------------------------------------------------------------------------------------------------------------------------");
 
-        if (rows.isEmpty()) {
-            System.out.println("No qualifying non-canceled trips matched the selected period and filters.");
-        } else {
-            System.out.printf("| %-10s | %-22s | %-16s | %-22s | %-22s | %8s | %8s | %9s | %10s |\n",
-                    "Trip Ref", "Operator", "Departs", "Origin", "Destination", "Capacity", "Occupied", "Remaining", "Occupancy");
-
-            for (Object[] row : rows) {
-                String tripno = (String) row[0];
-                String opname = (String) row[1];
-                LocalDateTime departs = (LocalDateTime) row[2];
-                String orgDisp = row[3] + " (" + row[4] + ")";
-                String dstDisp = row[5] + " (" + row[6] + ")";
-                int capacity = (Integer) row[7];
-                int occupied = (Integer) row[8];
-                int remaining = (Integer) row[9];
-                double occupancyPct = (Double) row[10];
-
-                System.out.printf("| %-10s | %-22s | %-16s | %-22s | %-22s | %8d | %8d | %9d | %9.2f%% |\n",
-                        tripno, opname, departs.format(dt), orgDisp, dstDisp,
-                        capacity, occupied, remaining, occupancyPct);
+        boolean hasRows = false;
+        for (Trips t : trips) {
+            TripStatusRef sr = tsrDAO.getStatusByNo(t.getStatusref());
+            String statName = sr != null ? sr.getStatusname() : "";
+            if ("Canceled".equalsIgnoreCase(statName)) {
+                continue;
             }
+
+            ArrayList<Buses> busMatches = BusesDAO.getmatches(t.getPlateno(), 1);
+            if (busMatches.isEmpty()) {
+                System.out.printf("[DATA ERROR] Trip %s references missing vehicle %s.\n", t.getTripno(), t.getPlateno());
+                continue;
+            }
+            Buses bus = busMatches.get(0);
+
+            if (filterOpno != null && !filterOpno.equalsIgnoreCase(bus.getOpno())) {
+                continue;
+            }
+
+            int capacity = bus.getCapacity();
+            int occupied = BookingsDAO.countActiveByTrip(t.getTripno());
+
+            if (capacity <= 0 || occupied > capacity) {
+                System.out.printf("[DATA ERROR] Trip %s has invalid capacity (%d) or overbooking (%d active bookings). Must be corrected in database.\n",
+                        t.getTripno(), capacity, occupied);
+                continue;
+            }
+
+            if (minOccupied != null && occupied < minOccupied) {
+                continue;
+            }
+
+            if (!hasRows) {
+                System.out.printf("| %-10s | %-22s | %-16s | %-22s | %-22s | %8s | %8s | %9s | %10s |\n",
+                        "Trip Ref", "Operator", "Departs", "Origin", "Destination", "Capacity", "Occupied", "Remaining", "Occupancy");
+                hasRows = true;
+            }
+
+            String opname = OperatorsDAO.getOperator(bus.getOpno());
+            if (opname == null) opname = bus.getOpno();
+
+            LocationRef orgRef = lrDAO.getLocationByCode(t.getOrgcode());
+            LocationRef dstRef = lrDAO.getLocationByCode(t.getDstcode());
+            String orgDisp = t.getOrgcode();
+            String dstDisp = t.getDstcode();
+
+            int remaining = capacity - occupied;
+            double occupancyPct = (occupied * 100.0) / capacity;
+
+            System.out.printf("| %-10s | %-22s | %-16s | %-22s | %-22s | %8d | %8d | %9d | %9.2f%% |\n",
+                    t.getTripno(), opname, t.getDeparts().format(dt), orgDisp, dstDisp,
+                    capacity, occupied, remaining, occupancyPct);
+        }
+
+        if (!hasRows) {
+            System.out.println("No qualifying non-canceled trips matched the selected period and filters.");
         }
         System.out.println("------------------------------------------------------------------------------------------------------------------------------------------");
     }

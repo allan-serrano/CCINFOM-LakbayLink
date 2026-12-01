@@ -30,7 +30,14 @@ public class SleeperChecksRecord {
                     register();
                     break;
                 case 2: 
-                    search();
+                    try {
+                        Inspections check = getInspection();
+                        if (check != null) Inspections.displayInfoHeader();
+                        check.displayBusInfo();
+                    } catch (NullPointerException e) {
+                        System.out.println("[!] No checks found/selected");
+                    }
+                    
                     break;
                 case 3:
                     update();
@@ -70,6 +77,7 @@ public class SleeperChecksRecord {
                     busList.get(i).displaySimpleInfo();
                 }
                 System.out.printf("[%3d] Cancel\n",0);
+                System.out.print("Enter Choice: ");
 
                 busSelect = Integer.parseInt(input.nextLine());
                 if (busSelect <= 0) {
@@ -114,12 +122,64 @@ public class SleeperChecksRecord {
                 return null;
             }
             else {
-                Inspections.displayInfoHeader();
+                Inspections.displaySelectionHeader();
                 for (int i = 0;i<checksList.size();i++) {
                     System.out.printf("[%3d] ",i+1);
                     checksList.get(i).displayBusInfo();
                 }
                 System.out.printf("[%3d] Cancel\n",0);
+                System.out.print("Enter Choice: ");
+
+                checkSelect = Integer.parseInt(input.nextLine());
+                if (checkSelect <= 0) {
+                    checks = null;
+                }
+
+                else checks = checksList.get(checkSelect-1);
+                // if we have a bus, continue
+                if (checks != null) {
+                    validity = true;
+                }
+                else {
+                    System.out.println("No checks selected");
+                    while (true) {
+                        System.out.print("Try Again? (Y/N): ");
+                        select = input.nextLine().toUpperCase();
+                        if (select.equals("Y")) {
+                            break;
+                        }
+                        else if (select.equals("N"))
+                            return null;
+                        else System.out.println("[!] Invalid input! Please try again.");
+                    }
+                }
+            }
+        } while (validity == false);
+        return checks;
+    }
+
+    public static Inspections getBusInspections(String plateno) throws SQLException{
+        String select;
+        int checkSelect;
+        boolean validity = false;
+
+        Inspections checks = null;
+
+        // get Bus
+        do {
+            ArrayList<Inspections> checksList = InspectionsDAO.getmatches(plateno, 2, null);
+            if (checksList.size() == 0) {
+                System.out.println("[!] No checks found!");
+                return null;
+            }
+            else {
+                Inspections.displaySelectionHeader();
+                for (int i = 0;i<checksList.size();i++) {
+                    System.out.printf("[%3d] ",i+1);
+                    checksList.get(i).displayBusInfo();
+                }
+                System.out.printf("[%3d] Cancel\n",0);
+                System.out.print("Enter Choice: ");
 
                 checkSelect = Integer.parseInt(input.nextLine());
                 if (checkSelect <= 0) {
@@ -251,7 +311,7 @@ public class SleeperChecksRecord {
         System.out.println("Preview:");
         Inspections.displayInfoHeader();
         Inspections.previewBusInfo(InspectionsDAO.generateID(),plateno, checkdt, checker, result, notes);
-        System.out.println("Is this correct? [Y/N]");
+        System.out.print("Is this correct? [Y/N]:");
         String ans;
 
         // Will this be pushed?
@@ -305,27 +365,31 @@ public class SleeperChecksRecord {
             System.out.println("[2] Plate Number ");
             System.out.println("[3] Inspector Name ");
             System.out.println("[4] Result ");
-            System.out.println("[5] Inspection Date Between ");
+            System.out.println("[5] Inspection Date ");
+            System.out.println("[6] Get All ");
             System.out.println("[0] Exit Search Menu ");
-            System.out.println("Input choice: ");
+            System.out.print("Input choice: ");
             int choice = Integer.parseInt(input.nextLine());
             switch (choice) {
                 case 1: 
                     System.out.print("Search Check Number: ");
                     String checkno = input.nextLine();
                     checks = InspectionsDAO.getmatches(checkno, choice,null);
+                    run = false;
                     break;
 
                 case 2:
                     System.out.print("Search Plate Number: ");
                     String plateno = input.nextLine();
                     checks = InspectionsDAO.getmatches(plateno, choice,null);
+                    run = false;
                     break;
 
                 case 3: 
                     System.out.print("Search inspectors with: ");
                     String checker = input.nextLine();
                     checks = InspectionsDAO.getmatches(checker, choice,null);
+                    run = false;
                     break;
 
                 case 4:
@@ -349,6 +413,7 @@ public class SleeperChecksRecord {
                                 System.out.println("Invalid input, please try again.");
                         }
                     } while (validity == false);
+                    run = false;
                     break;
                 case 5: 
                     validity = false;
@@ -396,6 +461,13 @@ public class SleeperChecksRecord {
                     }
                     
                     checks = InspectionsDAO.getmatches(Inspections.convertTimeToString(checkdt), choice, Inspections.convertTimeToString(checkdt2));
+                    run = false;
+                    break;
+                case 6:
+                    checks = InspectionsDAO.getmatches(null, 0,null);
+                    validity = true;
+                    run = false;
+                    run = false;
                     break;
                 case 0:
                     goback = true;
@@ -421,6 +493,7 @@ public class SleeperChecksRecord {
         boolean goback = false;
         String select;
         int choice = 0;
+        int res;
         String new_input = null;
 
         Inspections checks = getInspection();
@@ -435,17 +508,17 @@ public class SleeperChecksRecord {
             }
             Inspections.displayInfoHeader();
             checks.displayBusInfo();
-            System.out.println("Update: ");
+            System.out.println("UPDATE==========");
             System.out.println("[1] Checkdate ");
             System.out.println("[2] Inspector name ");
             System.out.println("[3] Result ");
             System.out.println("[4] Notes ");
 
-            System.out.println("[0] Exit Search Menu ");
-            System.out.println("Input choice: ");
+            System.out.println("[0] Exit Update Menu ");
+            System.out.print("Input choice: ");
 
             choice = Integer.parseInt(input.nextLine());
-            search();
+
             switch (choice) {
                 case 1: // Update category
                     LocalDate checkdt = null;
@@ -456,7 +529,10 @@ public class SleeperChecksRecord {
                         if (checkdt != null) {
                             validity = true;
                             new_input = Inspections.convertTimeToString(checkdt);
-                            run = false;
+                            res = InspectionsDAO.update(new_input,checks.getCheckno(),choice);
+                            if (res > 0) {
+                                System.out.println("Successfully updated info");
+                            }
                         }
                         if (validity == false) while (true) {
                             System.out.print("Try Again? (Y/N): ");
@@ -473,7 +549,10 @@ public class SleeperChecksRecord {
                 case 2: // Update Inspector name
                     System.out.print("Name of Checker: ");
                     new_input = input.nextLine();
-                    run = false;
+                    res = InspectionsDAO.update(new_input,checks.getCheckno(),choice);
+                    if (res > 0) {
+                        System.out.println("Successfully updated info");
+                    }
                     break;
                 case 3: // Update Result
                     validity = false;
@@ -492,8 +571,12 @@ public class SleeperChecksRecord {
                         }
                     }
                     if (result > 0) {
-                        new_input = String.valueOf(result-1);
-                        run = false;
+                        result--;
+                        new_input = String.valueOf(result);
+                        res = InspectionsDAO.update(new_input,checks.getCheckno(),choice);
+                        if (res > 0) {
+                            System.out.println("Successfully updated info");
+                        }
                     }
                     break;
                 case 4: // Update Notes
@@ -514,7 +597,11 @@ public class SleeperChecksRecord {
                     }
                     if (isNotes) {
                         new_input = input.nextLine();
-                        run = false;
+                    }
+                    else new_input = null;
+                    res = InspectionsDAO.update(new_input,checks.getCheckno(),choice);
+                    if (res > 0) {
+                        System.out.println("Successfully updated info");
                     }
 
                     break;
@@ -525,9 +612,9 @@ public class SleeperChecksRecord {
                 default:
                     System.out.println("Invalid input, please try again.");
             }
+            ArrayList<Inspections> temp = InspectionsDAO.getmatches(checks.getCheckno(), 1,null);
+            checks = temp.get(0);
         }
-
-        InspectionsDAO.update(new_input,checks.getCheckno(),choice);
 
     }
     

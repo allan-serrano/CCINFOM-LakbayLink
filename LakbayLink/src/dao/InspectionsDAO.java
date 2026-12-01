@@ -131,13 +131,11 @@ public class InspectionsDAO {
 				break;
 			case 5:
 				statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkdt >= ? AND checkdt <= ? ORDER BY checkdt DESC, checkno"); 
-				statement.setTimestamp(1,Timestamp.valueOf(input));
-				statement.setTimestamp(2,Timestamp.valueOf(input2));
+				statement.setObject(1,input);
+				statement.setObject(2,input2);
 				break;
 			case 0:
 				statement = connection.prepareStatement("SELECT * FROM sleeperchecks ORDER BY checkdt DESC, checkno"); 
-				statement.setTimestamp(1,Timestamp.valueOf(input));
-				statement.setTimestamp(2,Timestamp.valueOf(input2));
 				break;
 		}
 		ResultSet results = statement.executeQuery();
@@ -169,19 +167,19 @@ public class InspectionsDAO {
 		// 4: Update notes
 		switch (choice) {
 			case 1:
-				statement = connection.prepareStatement("UPDATE sleepercheck SET checkdt = ? WHERE checkno = ?"); 
-				statement.setTimestamp(1,Timestamp.valueOf(input));
+				statement = connection.prepareStatement("UPDATE sleeperchecks SET checkdt = ? WHERE checkno = ?"); 
+				statement.setObject(1,input);
 				statement.setString(2,checkno);
 				break;
 
 			case 2:
-				statement = connection.prepareStatement("UPDATE sleepercheck SET checker = ? WHERE checkno = ?"); 
+				statement = connection.prepareStatement("UPDATE sleeperchecks SET checker = ? WHERE checkno = ?"); 
 				statement.setString(1,input);
 				statement.setString(2,checkno);
 				break;
 
 			case 3:
-				statement = connection.prepareStatement("UPDATE sleepercheck SET result = ? WHERE checkno = ?"); 
+				statement = connection.prepareStatement("UPDATE sleeperchecks SET result = ? WHERE checkno = ?"); 
 				switch (Integer.parseInt(input)) {
 					// 0: Fail, 1: Pass
 					case 0: statement.setString(1,"Fail");
@@ -191,7 +189,7 @@ public class InspectionsDAO {
 				break;
 
 			case 4:
-				statement = connection.prepareStatement("UPDATE sleepercheck SET notes = ? WHERE checkno = ?"); 
+				statement = connection.prepareStatement("UPDATE sleeperchecks SET notes = ? WHERE checkno = ?"); 
 				statement.setString(1,input);
 				statement.setString(2,checkno);
 				break;

@@ -21,13 +21,14 @@ public class BusesRecord {
         TripsDAO.setConnection();
         boolean run = true;
         while (run) {
-            System.out.println("Enter Choice: ");
+            System.out.println("\nBuses Records==============");
             System.out.println("[1] Create Record");
             System.out.println("[2] Search Records");
             System.out.println("[3] Update Record");
             System.out.println("[4] Delete Record");
             System.out.println("[5] Fleet Assignment Summary");
             System.out.println("[0] Return");
+            System.out.print("Enter Choice: ");
             int choice = Integer.parseInt(input.nextLine());
 
             switch (choice) {
@@ -36,11 +37,24 @@ public class BusesRecord {
                     break;
                 case 2: 
                     try {
-                    Buses bus = getBuses();
-                    bus = BusesDAO.getSubtable(bus);
-                    Buses.displayInfoHeader(bus.getbustype());
-                    bus.displayBusInfo();
-                    // TODO: IF SEATED GET SLEEPER CHECK RECORDS
+                        Buses bus = getBuses();
+                        bus = BusesDAO.getSubtable(bus);
+                        Buses.displayInfoHeader(bus.getbustype());
+                        bus.displayBusInfo();
+                        // TODO: IF SEATED GET SLEEPER CHECK RECORDS
+                        if (bus.getbustype().equals("Sleeper")) {
+                            while (true) {
+                                System.out.print("Get Sleeper Check Records? (Y/N): ");
+                                String selection = input.nextLine().toUpperCase();
+                                if (selection.equals("Y")) {
+                                    SleeperChecksRecord.getBusInspections(bus.getPlateno());
+                                    break;
+                                }
+                                else if (selection.equals("N"))
+                                    break;
+                                else System.out.println("[!] Invalid input! Please try again.");
+                            }
+                        }
                     } catch (NullPointerException e) {
                         System.out.println("[!] No buses found/selected");
                     }

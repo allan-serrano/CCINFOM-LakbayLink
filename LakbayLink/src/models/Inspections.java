@@ -50,6 +50,9 @@ public class Inspections {
 	public static void displayInfoHeader() {
 		System.out.printf("%-12s | %-12s | %-10s | %-30s | %-6s | %s \n", "checkno", "plateno", "checkdt", "checker", "result", "notes");
 	}
+	public static void displaySelectionHeader() {
+		System.out.printf("[SEL] %-12s | %-12s | %-10s | %-30s | %-6s | %s \n", "checkno", "plateno", "checkdt", "checker", "result", "notes");
+	}
 	public static void previewBusInfo(String checkno, String plateno, LocalDate checkdt, String checker, int result, String notes) {
 		String res;
 		switch (result) {

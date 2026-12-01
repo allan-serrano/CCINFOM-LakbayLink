@@ -14,7 +14,9 @@ public class PassengersDAO {
 	private static Connection connection = null;
 	
 	public static void setConnection() throws SQLException{
-		connection = DBConnection.getConnection();
+		if (connection == null || connection.isClosed()) {
+	        connection = DBConnection.getConnection();
+	    }
 	}
 	
 	public static int getMaxNumber() throws SQLException {
@@ -204,7 +206,7 @@ public class PassengersDAO {
 		        statement = connection.prepareStatement(
 		                "SELECT 	passno, fullname, phone, email "
 		        	   +"FROM 		passengers "
-		        	   +"WHERE 		passno = ? "
+		        	   +"WHERE 		passno LIKE ? "
 		        	   +"ORDER BY 	fullname, passno");
 		        statement.setString(1, "%" + input + "%");
 		        break;

@@ -52,7 +52,6 @@ public class TripsRecords {
             System.out.println("[2] Read/Search");
             System.out.println("[3] Update");
             System.out.println("[4] Delete");
-            System.out.println("[5] Report");
             System.out.println("[0] Close");
         
             int dec = Integer.parseInt(input.nextLine());        
@@ -62,7 +61,6 @@ public class TripsRecords {
             case 2 -> searchTrip(input);
             case 3 -> updateTrip(input);
             case 4 -> deleteTrip();
-            case 5 -> tripOccupancyReport();
             case 0 -> act = false;
             default -> System.out.println("Invalid input, try again D:");
         }

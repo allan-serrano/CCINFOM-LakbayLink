@@ -5,6 +5,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Connection;
 import java.util.ArrayList;
+import java.time.LocalDate;
 
 import database.DBConnection;
 import models.Passengers;
@@ -18,28 +19,24 @@ public class PassengersDAO {
 	    }
 	}
 	
-	public static int getCount() throws SQLException{
-		PreparedStatement statement = connection.prepareStatement(
-                "SELECT count(*) AS total FROM passengers;");
-		
-		int total = 0;
+	public static int getMaxNumber() throws SQLException {
+	    int max = 0;
 
-		try (ResultSet result = statement.executeQuery()) {
-		    if (result.next()) {
-		        total = result.getInt("total");
-		    }
-		}
-		
-		if(total > 0) total++;
-		statement.close();
-		
-		return total;
+	    try (PreparedStatement statement = connection.prepareStatement(
+	            "SELECT 	MAX(CAST(SUBSTRING(passno, 4) AS UNSIGNED)) AS max_no "
+	          + "FROM 		passengers");
+	         ResultSet result = statement.executeQuery()) {
+
+	        if (result.next()) {
+	            max = result.getInt("max_no");   // returns 0 if the table is empty (NULL)
+	        }
+	    }
+
+	    return max;
 	}
-	
+
 	public static String generateID() throws SQLException {
-		int numerical = getCount();
-		
-		return "PAX" + String.format("%05d", numerical);
+	    return String.format("PAX%05d", getMaxNumber() + 1);
 	}
 	
 	public static int insert(String name, String id, String phone, String email) throws SQLException{
@@ -92,7 +89,6 @@ public class PassengersDAO {
 		statement.close();
 	}
 	
-<<<<<<< HEAD
 	public static void deletion(String id) throws SQLException{
 		PreparedStatement statement;
 		statement = connection.prepareStatement(
@@ -202,40 +198,32 @@ public class PassengersDAO {
 		return passengers;
 	}
 	
-=======
->>>>>>> Arc3
 	public static ArrayList<Passengers> getMatches(String input, int choice) throws SQLException {
 		PreparedStatement statement;
 		
 		switch (choice) {
 		    case 1:
 		        statement = connection.prepareStatement(
-<<<<<<< HEAD
 		                "SELECT 	passno, fullname, phone, email "
 		        	   +"FROM 		passengers "
 		        	   +"WHERE 		passno LIKE ? "
 		        	   +"ORDER BY 	fullname, passno");
 		        statement.setString(1, "%" + input + "%");
-=======
-		                "SELECT passno, fullname, phone, email FROM passengers WHERE passno = ?");
-		        statement.setInt(1, Integer.parseInt(input.trim()));
->>>>>>> Arc3
 		        break;
 		    case 2:
 		        statement = connection.prepareStatement(
-		                "SELECT passno, fullname, phone, email FROM passengers WHERE fullname LIKE ?");
+		                "SELECT 	passno, fullname, phone, email "
+		        	   +"FROM 		passengers "
+		               +"WHERE 		fullname LIKE ? "
+		        	   +"ORDER BY 	fullname, passno");
 		        statement.setString(1, "%" + input + "%");
 		        break;
 		    default:
 		        statement = connection.prepareStatement(
-<<<<<<< HEAD
 		                "SELECT 	passno, fullname, phone, email "
 		               +"FROM 		passengers "
 		               +"WHERE 		phone LIKE ? "
 		               +"ORDER BY 	fullname, passno");
-=======
-		                "SELECT passno, fullname, phone, email FROM passengers WHERE phone LIKE ?");
->>>>>>> Arc3
 		        statement.setString(1, "%" + input + "%");
 		        break;
 		}

@@ -5,7 +5,6 @@ public class Passengers {
 	private String fullname;
 	private String phone;
 	private String email;
-<<<<<<< HEAD
 	private int bookingcount;
 	
 	public Passengers(String passno, String fullname, int bookingcount, String phone, String email) {
@@ -15,8 +14,6 @@ public class Passengers {
 		this.phone = phone;
 		this.email = email;
 	}
-=======
->>>>>>> Arc3
 	
 	public Passengers(String passno, String fullname, String phone) {
 		this.passno = passno;
@@ -38,5 +35,8 @@ public class Passengers {
 	public String getPhone() {return phone;}
 	public String getEmail() throws NullPointerException {
 		return email;
+	}
+	public int getBookingCount() throws NullPointerException {
+		return bookingcount;
 	}
 }

@@ -982,6 +982,7 @@ public class BusesRecord {
     }
 
     public static Buses report2() throws SQLException, DateTimeParseException{
+        BusesDAO.setConnection();
         String select;
         int busSelect;
         boolean validity = false;

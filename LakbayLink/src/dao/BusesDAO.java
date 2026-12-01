@@ -14,7 +14,9 @@ public class BusesDAO {
 	private static Connection connection = null;
 	
 	public static void setConnection() throws SQLException{
-		connection = DBConnection.getConnection();
+		if (connection == null || connection.isClosed()) {
+			connection = DBConnection.getConnection();
+		}
 	}
 	
 	public static int getCount() throws SQLException{

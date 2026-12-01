@@ -24,7 +24,7 @@ public class TripsDAO{
         rs.getObject("departs", LocalDateTime.class),
         rs.getObject("arrives", LocalDateTime.class),
         rs.getBigDecimal("fare"),
-        rs.getString("tripstatno"));
+        rs.getString("statno"));
     }  
     /**
     Function to create the next trip no upon creating
@@ -96,7 +96,7 @@ public class TripsDAO{
     
     //Find similar trips
   public static ArrayList<Trips> searchTrips(String tripNo, String opno, String orgCode,
-            String dstCode, LocalDate startDate, LocalDate endDate, String statNo, String busstat, String opstat, String plateno) throws SQLException {
+            String dstCode, LocalDate startDate, LocalDate endDate, String statNo, String busstat, String opstat) throws SQLException {
 
         StringBuilder sql = new StringBuilder(
             "SELECT t.tripno, t.plateno, t.orgcode, t.dstcode, t.departs, t.arrives, t.fare, t.tripstatno "
@@ -114,10 +114,6 @@ public class TripsDAO{
         if (opno != null) {
             sql.append("AND o.opno = ? ");
             params.add(opno);
-        }
-        if (dstCode != null) {
-            sql.append("AND t.plateno = ? ");
-            params.add(plateno);
         }
         if (orgCode != null) {
             sql.append("AND t.orgcode = ? ");
@@ -281,7 +277,99 @@ reference. This report does not compare trips against operator averages and does
         
     
     */
+    public static ArrayList<Object[]> generateOccupancyReport(
+            LocalDate startDate,
+            LocalDate endDate,
+            String opno,
+            String orgCode,
+            String dstCode,
+            String statusName,
+            Integer minOccupied
+    ) throws SQLException {
+        StringBuilder sql = new StringBuilder("""
+                SELECT t.tripno,
+                       o.opname,
+                       t.departs,
+                       t.orgcode,
+                       lo.locationname AS orgname,
+                       t.dstcode,
+                       ld.locationname AS dstname,
+                       b.capacity,
+                       COUNT(bk.bookno) AS occupied,
+                       (b.capacity - COUNT(bk.bookno)) AS remaining,
+                       ROUND((COUNT(bk.bookno) * 100.0) / b.capacity, 2) AS occupancy_pct
+                FROM trips t
+                JOIN buses b ON t.plateno = b.plateno
+                JOIN operators o ON b.opno = o.opno
+                JOIN location_ref lo ON t.orgcode = lo.locationcode
+                JOIN location_ref ld ON t.dstcode = ld.locationcode
+                JOIN trip_status_ref tsr ON t.tripstatno = tsr.statusno
+                LEFT JOIN bookings bk ON bk.tripno = t.tripno AND bk.bookstat IN ('Reserved', 'Paid')
+                WHERE t.departs >= ?
+                  AND t.departs < ?
+                  AND tsr.statusname <> 'Canceled'
+                """);
 
+        List<Object> params = new ArrayList<>();
+        params.add(Timestamp.valueOf(startDate.atStartOfDay()));
+        params.add(Timestamp.valueOf(endDate.plusDays(1).atStartOfDay()));
+
+        if (opno != null) {
+            sql.append(" AND o.opno = ?");
+            params.add(opno);
+        }
+        if (orgCode != null) {
+            sql.append(" AND t.orgcode = ?");
+            params.add(orgCode);
+        }
+        if (dstCode != null) {
+            sql.append(" AND t.dstcode = ?");
+            params.add(dstCode);
+        }
+        if (statusName != null) {
+            sql.append(" AND tsr.statusname = ?");
+            params.add(statusName);
+        }
+
+        sql.append("""
+                 GROUP BY t.tripno, o.opname, t.departs,
+                          t.orgcode, lo.locationname, t.dstcode, ld.locationname,
+                          b.capacity
+                 HAVING b.capacity > 0 AND COUNT(bk.bookno) <= b.capacity
+                """);
+
+        if (minOccupied != null) {
+            sql.append(" AND COUNT(bk.bookno) >= ?");
+            params.add(minOccupied);
+        }
+
+        sql.append(" ORDER BY t.departs ASC, t.tripno ASC");
+
+        ArrayList<Object[]> results = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    results.add(new Object[]{
+                        rs.getString("tripno"),
+                        rs.getString("opname"),
+                        rs.getObject("departs", LocalDateTime.class),
+                        rs.getString("orgcode"),
+                        rs.getString("orgname"),
+                        rs.getString("dstcode"),
+                        rs.getString("dstname"),
+                        rs.getInt("capacity"),
+                        rs.getInt("occupied"),
+                        rs.getInt("remaining"),
+                        rs.getDouble("occupancy_pct")
+                    });
+                }
+            }
+        }
+        return results;
+    }
 }
 
     

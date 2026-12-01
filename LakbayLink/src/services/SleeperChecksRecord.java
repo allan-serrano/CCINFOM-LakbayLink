@@ -74,6 +74,7 @@ public class SleeperChecksRecord {
                 Buses.displaySimplifiedHeader();
                 for (int i = 0;i<busList.size();i++) {
                     System.out.printf("[%3d] ",i+1);
+                    busList.get(i).setOperator(OperatorsDAO.getOperator(busList.get(i).getOpno()));
                     busList.get(i).displaySimpleInfo();
                 }
                 System.out.printf("[%3d] Cancel\n",0);
@@ -571,7 +572,8 @@ public class SleeperChecksRecord {
                         }
                     }
                     if (result > 0) {
-                        result--;
+                        result = result -1;
+                        System.out.println(result);
                         new_input = String.valueOf(result);
                         res = InspectionsDAO.update(new_input,checks.getCheckno(),choice);
                         if (res > 0) {

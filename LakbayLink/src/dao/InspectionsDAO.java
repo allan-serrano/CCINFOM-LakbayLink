@@ -222,8 +222,8 @@ public class InspectionsDAO {
 				statement = connection.prepareStatement("UPDATE sleeperchecks SET result = ? WHERE checkno = ?"); 
 				switch (Integer.parseInt(input)) {
 					// 0: Fail, 1: Pass
-					case 0: statement.setString(1,"Fail");
-					case 1: statement.setString(1,"Pass");
+					case 0: statement.setString(1,"Fail"); break;
+					case 1: statement.setString(1,"Pass"); break;
 				}
 				statement.setString(2,checkno);
 				break;

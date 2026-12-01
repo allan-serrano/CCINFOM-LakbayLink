@@ -4,7 +4,6 @@
 -- ENUM membership checks are omitted; run with strict SQL mode enabled.
 -- No lookup/subtype tables, explicit character sets or added audit columns.
 -- Supplied platform IDs are not auto-incremented.
-DROP DATABASE IF EXISTS G02_busbooking;
 CREATE DATABASE IF NOT EXISTS G02_busbooking;
 USE G02_busbooking;
 

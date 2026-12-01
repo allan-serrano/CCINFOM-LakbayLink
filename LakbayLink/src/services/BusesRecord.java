@@ -199,7 +199,7 @@ public class BusesRecord {
         // Error handle duplicate plateno
         validity = false;
         do {
-            System.out.print("Input Registration Plate: ");
+            System.out.print("Input Registration Plate (ABC-1234): ");
             plateno = input.nextLine();
             test = BusesDAO.getmatches(plateno, 1);
             if (test.size() == 0) {
@@ -209,21 +209,36 @@ public class BusesRecord {
                 System.out.println("[!] This registration plate has already been registered!");
                 return;
             }
+            if (plateno.length() == 0) {
+                System.out.println("[!] Field must not be empty!");
+                return;
+            }
+            if (plateno.length() > 12) {
+                System.out.println("[!] Plateno length is too long (Max. 12 Characters)");
+                return;
+            }
         } while (!validity);
         
 
         // Ensures that fleet number is not duplicated in the same operator
         validity = false;
         do {
-            System.out.print("Input Fleet Number: ");
+            System.out.print("Input Fleet Number (Number or FL-000): ");
             fleetno = input.nextLine();
-            try { 
+            try { // if number
                 fleetno = String.format("FL-%03d", Integer.parseInt(fleetno.trim()));
                 validity =true;
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException e) { // if it uses prefix 'FL-'
                 if (!fleetno.substring(0,3).equals("FL-")) {
-                    validity = true;
+                    try {
+                        Integer.parseInt(fleetno.substring(3));
+                        validity = true;
+                    } catch (NumberFormatException c) {
+                        System.out.println("[!] Invalid Format!");
+                    }
+                    
                 }
+                else System.out.println("[!] Invalid Format!");
             }
 
             if (validity) {
@@ -272,16 +287,26 @@ public class BusesRecord {
                 System.out.print("Input Berth Length (cm): ");
                 info1 = Double.parseDouble(input.nextLine());
 
-                System.out.print("Input Berth Width (degrees): ");
+                System.out.print("Input Berth Width (cm): ");
                 info2 = Double.parseDouble(input.nextLine());
                 if (info1 > 0 && info2 > 0) validity = true;
             }
             if (!validity) System.out.print("[!] Invalid input, please try again. ");
         } while (!validity);
         
-
-        System.out.print("Input capacity: ");
-        int capacity = Integer.parseInt(input.nextLine());
+        int capacity = 0;
+        do {
+            System.out.print("Input capacity: ");
+            try {
+                capacity = Integer.parseInt(input.nextLine());
+                if (capacity >= 0) {
+                    validity = true;
+                }
+            } catch (NumberFormatException e) {
+                System.out.print("[!] Not a number! Please try again. ");
+            }
+        } while (!validity);
+        
 
         int busstat = 1;
         validity = false;

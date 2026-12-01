@@ -12,25 +12,20 @@ public class LocationRefDAO {
     private static Connection connection = null;
     
     public static void setConnection() throws SQLException {
-	    if (connection == null || connection.isClosed()) {
-			connection = DBConnection.getConnection();
-		}
+	connection = DBConnection.getConnection();
     }
     
     public static ArrayList<LocationRef> getAllLocations() throws SQLException {
-        String sql = """
-					SELECT locationcode, locationname, locationcity 
-					FROM location_ref 
-					ORDER BY locationcity ASC, locationname ASC;
-					""";
+        String sql = "SELECT locationcode, locationname, locationcity FROM location_ref ORDER BY locationcity ASC, locationname ASC";
         ArrayList<LocationRef> list = new ArrayList<>();
 
-        PreparedStatement ps = connection.prepareStatement(sql);
-        try(ResultSet rs = ps.executeQuery()){ 
-            while(rs.next()){
-                list.add(mapRow(rs));
-            } 
-        }
+        try(PreparedStatement ps = connection.prepareStatement(sql)){
+            try(ResultSet rs = ps.executeQuery()){ 
+                while(rs.next()){
+                    list.add(mapRow(rs));
+                } 
+           }
+        }   
         return list;
     }
 
@@ -62,10 +57,7 @@ public class LocationRefDAO {
     }
 
     public boolean updateLocation(LocationRef location) throws SQLException {
-        String sql ="""
-					UPDATE location_ref 
-					SET locationname = ?, locationcity = ? WHERE locationcode = ?;
-					""";
+        String sql = "UPDATE location_ref SET locationname = ?, locationcity = ? WHERE locationcode = ?";
   
             PreparedStatement ps = connection.prepareStatement(sql);
             ps.setString(1, location.getLocationName());
@@ -81,5 +73,13 @@ public class LocationRefDAO {
                                                 );
        return location;
     }
-
+    
+    public void displayStatusFormat(){
+        System.out.println("""
+                           Scheduled ->Departed [IF after departure time] OR Canceled [If no active bookings]
+                           Departed -> Completed [IF after arrive time]
+                           """);        
+    }
+    
+    
 }

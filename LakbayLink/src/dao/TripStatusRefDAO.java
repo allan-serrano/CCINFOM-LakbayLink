@@ -12,9 +12,7 @@ public class TripStatusRefDAO {
     private static Connection connection = null;
     
     public static void setConnection() throws SQLException {
-        if (connection == null || connection.isClosed()) {
-			connection = DBConnection.getConnection();
-		}
+        connection = DBConnection.getConnection();
 	}
     
     public ArrayList<TripStatusRef> getAllTripStatuses() throws SQLException {

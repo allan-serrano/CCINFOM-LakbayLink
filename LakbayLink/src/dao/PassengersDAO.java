@@ -116,9 +116,10 @@ public class PassengersDAO {
 	}
 	
 	public static ArrayList<Passengers> retrieveReport1(LocalDate start, LocalDate end, int minimum) throws SQLException {
+		if(connection == null) setConnection();
 		PreparedStatement statement;
 		statement = connection.prepareStatement(
-		        "SELECT   p.passno, p.fullname, COUNT(t.tripno) AS book_count "
+		        "SELECT   p.passno, p.fullname, COUNT(t.tripno) AS book_count, p.phone, p.email "
 		      + "FROM     passengers p LEFT JOIN bookings b "
 		      +                 			"ON p.passno = b.passno "
 		      +                 			"AND b.bookstat IN ('Reserved', 'Paid') "
@@ -139,10 +140,58 @@ public class PassengersDAO {
 			String passno = results.getString("passno");
 			String fullname = results.getString("fullname");
 			int bookingcount = results.getInt("book_count");
+			String phone = results.getString("phone");
+			String email = results.getString("Email");
 			
-			if (bookingcount >= minimum) passengers.add(new Passengers(passno, fullname, bookingcount));
+			if (bookingcount >= minimum) passengers.add(new Passengers(passno, fullname, bookingcount, phone, email));
 		}
 		
+		statement.close();
+		return passengers;
+	}
+	
+	public static Passengers getPassenger(String id) throws SQLException, NullPointerException {
+		PreparedStatement statement = connection.prepareStatement(
+				"SELECT 	* "
+				+ "FROM		passengers "
+				+ "WHERE	passno = ? ");
+		statement.setString(1, id);
+		
+		ResultSet result = statement.executeQuery();
+		
+		if (result.next()) {
+	        String name = result.getString("fullname");
+	        String phone = result.getString("phone");
+	        String email = result.getString("email");
+	        
+	        statement.close();
+	        return new Passengers(id, name, phone, email);
+	    }
+		else { 
+			statement.close();
+			throw new NullPointerException("[!] No matching passenger with the inputted passenger number.");
+		}
+	}
+	
+	public static ArrayList<Passengers> getAllPassengers() throws SQLException, NullPointerException{
+		PreparedStatement statement = connection.prepareStatement(
+				"SELECT 	* "
+				+ "FROM		passengers "
+				+ "ORDER BY 	fullname, passno");
+		
+		ResultSet results = statement.executeQuery();
+		
+		// convert data to objects
+		ArrayList<Passengers> passengers = new ArrayList<Passengers>();
+		while (results.next()) {
+			String id = results.getString("passno");
+			String name = results.getString("fullname");
+			String phone = results.getString("phone");
+			String email = results.getString("email");
+					
+			passengers.add(new Passengers(id, name, phone, email));
+		}
+				
 		statement.close();
 		return passengers;
 	}
@@ -180,7 +229,6 @@ public class PassengersDAO {
 		ResultSet results = statement.executeQuery();
 		
 		// convert data to objects
-		// we do this to prevent data leakage from not closing statements
 		ArrayList<Passengers> passengers = new ArrayList<Passengers>();
 		while (results.next()) {
 			String id = results.getString("passno");

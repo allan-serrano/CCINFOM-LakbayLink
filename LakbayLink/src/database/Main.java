@@ -14,6 +14,7 @@ import dao.OperatorsDAO;
 import dao.PassengersDAO;
 import dao.TripStatusRefDAO;
 import dao.TripsDAO;
+import dao.BookingsDAO;
 
 public class Main {
 	public static void main(String[] args) {
@@ -41,6 +42,7 @@ public class Main {
 					PassengersDAO.setConnection();
 					TripStatusRefDAO.setConnection();
 					LocationRefDAO.setConnection();
+					BookingsDAO.setConnection();
 					
 					// feel free to change this to show ur part's menu
 					Menu.displayMenu(scan);

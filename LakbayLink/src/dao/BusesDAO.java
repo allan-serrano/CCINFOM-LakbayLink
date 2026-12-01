@@ -505,15 +505,15 @@ public class BusesDAO {
 		int result;
 		switch (choice) {
 			default: case 0:
-				statement = connection.prepareStatement("DELETE FROM buses WHERE plateno = ?;");
-				statement.setString(1,plateno);
-				result = statement.executeUpdate();
 				statement = connection.prepareStatement("DELETE FROM seated WHERE plateno = ?;");
 				statement.setString(1,plateno);
 				statement.executeUpdate();
 				statement = connection.prepareStatement("DELETE FROM sleeper WHERE plateno = ?;");
 				statement.setString(1,plateno);
 				statement.executeUpdate();
+				statement = connection.prepareStatement("DELETE FROM buses WHERE plateno = ?;");
+				statement.setString(1,plateno);
+				result = statement.executeUpdate();
 				break;
 			case 1:
 				statement = connection.prepareStatement("DELETE FROM seated WHERE plateno = ?;");

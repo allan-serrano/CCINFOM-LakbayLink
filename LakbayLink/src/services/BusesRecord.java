@@ -780,7 +780,7 @@ public class BusesRecord {
             System.out.println("Will you delete this bus? (Y/N): ");
             select = input.nextLine().toUpperCase();
             if (select.equals("Y")) {
-                int result = BusesDAO.delete(bus.getPlateno(),1);
+                int result = BusesDAO.delete(bus.getPlateno(),0);
                 if (result > 0) System.out.println("Successfully Deleted record");
                 return;
             }

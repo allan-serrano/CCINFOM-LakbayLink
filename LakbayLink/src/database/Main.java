@@ -1,82 +1,72 @@
 package database;
 
 import services.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
+//import java.nio.file.Files;
+//import java.nio.file.Path;
+//import java.io.IOException;
 import java.sql.*;
 import java.util.Scanner;
 
 public class Main {
-	private static Connection connection = null;
 	public static void main(String[] args) {
 		Scanner scan = new Scanner(System.in);
-		// get username
-		System.out.print("Username: ");
-		String username = scan.nextLine();
-						
-		// get password
-		System.out.print("Password: ");
-		String password = scan.nextLine();
+		while(true) {
+			// get username
+			System.out.print("Username: ");
+			String username = scan.nextLine().trim();
+							
+			// get password
+			System.out.print("Password: ");
+			String password = scan.nextLine();
 			
-		try {
-			// login user
-			DBConnection.setUser(username, password);
-			
-			// setup connection
-			connection = DBConnection.getConnection();
-				
-			// create database
-			String sql = Files.readString(
-							Path.of("C:\\Users\\Allan\\OneDrive\\Desktop\\CCINFOM-LakbayLink\\GROUP02 Project Initial DB Creation Script.sql")); // CHANGE PATH TO WHERE THE CREATION SCRIPT IS
-				
-			
-			// remove single line comments
-			sql = sql.replaceAll("(?m)^\\s*--.*$", "");
+			try {
+				DBConnection.setUser(username, password);
+				try (
+					Connection connection = DBConnection.getConnection();
+					Statement statement = connection.createStatement()
+					) {
+					
+					// feel free to change this to show ur part's menu
+					Menu.displayMenu(scan);
+					
+					DBConnection.closeConnection();
+					break;
+				// TODO: DISCUSS WHAT TO DO WITH CONVENTIONAL EXCEPTIONS
+				} 
+			} catch(SQLException e) {
+				// error code: 1045 is for invalid username/password
+				// error code: 1044 is for denied access to database
+				// error code: 1143 is for insufficient permissions (command denied)
+			    int errorCode = e.getErrorCode();
+			    
+			    boolean endProgram = false;
 
-			// remove block comments
-			sql = sql.replaceAll("(?s)/\\*.*?\\*/", "");
-			
-			// extract each command
-			String[] commands = sql.split(";");
-				
-			Statement statement = connection.createStatement();
-
-			System.out.println("Total commands detected: " + commands.length);
-				
-			for (int i = 0; i < commands.length; i++) {
-			    String command = commands[i].trim();
-
-			    if (!command.isEmpty()) {
-			        System.out.println("BEFORE #" + (i + 1));
-			        System.out.println(command);
-
-			        statement.execute(command);
-
-			        System.out.println("AFTER #" + (i + 1));
+			    switch (errorCode) {
+				    case 1045:
+				        System.out.println("\n[!] Invalid username or password! Try again!\n");
+				        continue; // retry login
+				    case 1044:
+				        System.out.println("\n[!] Access denied to the database.");
+				        break;
+				    case 1142:
+				        System.out.println("\n[!] You do not have permission to execute this command.");
+				        break;
+				    case 1143:
+				        System.out.println("\n[!] You do not have permission to access this resource.");
+				        break;
+				    default:
+				        System.out.println("\n" + e.getMessage());
+				        e.printStackTrace();
+				        endProgram = true;
+				        break;
+			    }
+			    
+			    if (endProgram) { 
+			    	scan.close();
+			    	break;
 			    }
 			}
-
-			System.out.println("ALL COMMANDS COMPLETED!");
-			
-			// check if database has been created
-			ResultSet results = statement.executeQuery("SELECT opno, opname FROM operators;");
-			
-			while (results.next()) {
-				String id = results.getString("opno");
-				String name = results.getString("opname");
-				
-				System.out.println("OPNO: " + id
-								+ ", Name: " + name);
-			}
-				
-			PassengerRecords.search();
-			
-			statement.close();
-	        connection.close();
-	        scan.close();
-				
-		} catch (Exception e) {
-			e.printStackTrace();
 		}
+        scan.close();
 	}
 }

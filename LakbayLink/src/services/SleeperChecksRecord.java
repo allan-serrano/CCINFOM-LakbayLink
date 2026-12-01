@@ -14,6 +14,7 @@ public class SleeperChecksRecord {
         BusesDAO.setConnection();
         OperatorsDAO.setConnection();
         InspectionsDAO.setConnection();
+        TripsDAO.setConnection();
         boolean run = true;
         while (run) {
             System.out.println("Sleeper Inspections=========");
@@ -629,9 +630,25 @@ public class SleeperChecksRecord {
 
         // TODO: add deletion checks
         // If a trip used this to allow a sleeper bus.
-        // Get the first trip that uses this bus after this check's date.
-        // now get all the checks between this and that trip, 
-        // if there is none between. Then this check was used to validate that trip.
+        if (check.getResult().equals("Pass")) {
+            // Get the first trip that uses this bus on or after this check's date.
+            ArrayList<Trips> trips = TripsDAO.searchTrips(null, null, null, null, check.getCheckDate(), null, null, null, null, check.getPlateno());
+            if (trips.size() > 0) {
+                Trips trip = trips.get(0);
+                // System.out.println("Has a trip!");
+
+                // now get all the checks between this and that trip, 
+                ArrayList<Inspections> checks = InspectionsDAO.getChecksBetweenTrips(String.valueOf(check.getCheckDate()), check, String.valueOf(trip.getDeparts()));
+                // if there is none between. Then this check was used to validate that trip.
+                // System.out.printf("Has %d checks between this and trip\n",checks.size());
+                if (checks.size() == 0) {
+                    System.out.println("[!] This check was used to authorize a trip!\n");
+                    return;
+                }
+            }
+        }
+        
+        
         
         while (true) {
             Inspections.displayInfoHeader();
@@ -645,7 +662,7 @@ public class SleeperChecksRecord {
             }
             else if (select.equals("N"))
                 return;
-            else System.out.println("Invalid input! Please try again.");
+            else System.out.println("[!] Invalid input! Please try again.");
         }
     }
 }

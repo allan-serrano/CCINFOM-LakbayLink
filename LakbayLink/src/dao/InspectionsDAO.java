@@ -158,6 +158,45 @@ public class InspectionsDAO {
 		return sleeperChecks;
 	}
 
+	public static ArrayList<Inspections> getChecksBetweenTrips(
+		String input,
+		Inspections check,
+		String input2
+	) throws SQLException {
+		PreparedStatement statement = null;
+
+		// Determine the matching condition
+		// 0: Get All
+		// 1: Search via checkno
+		// 2: Search via plateno
+		// 3: Search via checker
+		// 4: Search via result
+		// 5: Search via checkdate BETWEEN
+		statement = connection.prepareStatement("SELECT * FROM sleeperchecks WHERE checkdt >= ? AND checkdt <= ? AND plateno = ? AND checkno <> ? ORDER BY checkdt DESC, checkno"); 
+		statement.setObject(1,input);
+		statement.setObject(2,input2);
+		statement.setObject(3,check.getPlateno());
+		statement.setObject(4,check.getCheckno());
+		ResultSet results = statement.executeQuery();
+		ArrayList<Inspections> sleeperChecks = new ArrayList<Inspections>();
+
+		// Convert to arraylist
+		while (results.next()) {
+			String checkno = results.getString("checkno");
+			String plateno1 = results.getString("plateno");
+			LocalDate checkdt = results.getObject("checkdt",LocalDate.class);
+			String checker = results.getString("checker");
+			String result = results.getString("result");
+			String note = results.getString("notes");
+			
+			sleeperChecks.add(new Inspections(checkno,plateno1,checkdt,checker,result,note));
+		}
+		
+
+		statement.close();
+		return sleeperChecks;
+	}
+
 	public static int update(String input, String checkno, int choice) throws SQLException {
 		PreparedStatement statement = null;
 		// Determine the Update condition

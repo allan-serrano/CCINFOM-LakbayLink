@@ -18,7 +18,6 @@ public class Menu {
 	 }
 	}
 	
-<<<<<<< HEAD
 	public static void displayReportsMenu(Scanner scan) throws SQLException{
 		while(true) {
 			System.out.println("\n======="
@@ -58,7 +57,6 @@ public class Menu {
 						BusesRecord.report2();
 						break;
 					case 3:
-						// insert
 						break;
 					case 4:
 						// insert
@@ -91,8 +89,6 @@ public class Menu {
 		}
 	}
 	
-=======
->>>>>>> origin/BookingsModelAndService
 	public static void displayMenu(Scanner scan) throws SQLException{
 		while(true) {
 			System.out.println("\n======================"
@@ -117,14 +113,10 @@ public class Menu {
 								
 					if (choice <= 0 || choice > 6) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
 						break;
-<<<<<<< HEAD
 				} catch(NumberFormatException e) {
 					System.out.println("\n[!] Invalid input! Please try again.");
 				}
 				catch(IllegalArgumentException e) {
-=======
-				} catch(IllegalArgumentException e) {
->>>>>>> origin/BookingsModelAndService
 						System.out.println("\n" + e.getMessage());
 				}
 			}
@@ -135,27 +127,16 @@ public class Menu {
 						PassengerRecords.recordsMenu();
 						break;
 					case 2:
-<<<<<<< HEAD
 						BusesRecord.busRecord();
-=======
-						// insert
->>>>>>> origin/BookingsModelAndService
 						break;
 					case 3:
 						// insert
 						break;
 					case 4:
-<<<<<<< HEAD
-						// insert
-						break;
-					case 5:
-						displayReportsMenu(scan);
-=======
 						BookingService.bookingsMenu();
 						break;
 					case 5:
-						// insert
->>>>>>> origin/BookingsModelAndService
+						displayReportsMenu(scan);
 						break;
 					case 6:
 						break;
@@ -183,8 +164,4 @@ public class Menu {
 			}
 		}
 	}
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> origin/BookingsModelAndService

@@ -122,14 +122,6 @@ public class BookingService {
 
  
 	public static void bookingsMenu() throws SQLException {
-		BookingsDAO.setConnection();
-		TripsDAO.setConnection();
-		BusesDAO.setConnection();
-		OperatorsDAO.setConnection();
-		PassengersDAO.setConnection();
-		TripStatusRefDAO.setConnection();
-		LocationRefDAO.setConnection();
- 
 		while (true) {
 			System.out.println("\n============================"
 							+ "\nBOOKINGS AND PAYMENT RECORDS"

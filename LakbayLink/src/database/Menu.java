@@ -54,7 +54,7 @@ public class Menu {
 						PassengerRecords.passenger_bookings();
 						break;
 					case 2:
-						// insert
+						BusesRecord.report2();
 						break;
 					case 3:
 						// insert
@@ -128,7 +128,7 @@ public class Menu {
 						PassengerRecords.recordsMenu();
 						break;
 					case 2:
-						// insert
+						BusesRecord.busRecord();
 						break;
 					case 3:
 						// insert

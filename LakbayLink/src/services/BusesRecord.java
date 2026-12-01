@@ -21,14 +21,15 @@ public class BusesRecord {
         TripsDAO.setConnection();
         boolean run = true;
         while (run) {
-            System.out.println("\nBuses Records==============");
+            System.out.println("\n=============="
+            		+ "\nBuses Records"
+            		+ "\n==============\n");
             System.out.println("[1] Create Record");
             System.out.println("[2] Search Records");
             System.out.println("[3] Update Record");
             System.out.println("[4] Delete Record");
-            System.out.println("[5] Fleet Assignment Summary");
             System.out.println("[0] Return");
-            System.out.print("Enter Choice: ");
+            System.out.print("\nEnter Choice: ");
             int choice = Integer.parseInt(input.nextLine());
 
             switch (choice) {
@@ -65,9 +66,6 @@ public class BusesRecord {
                     break;
                 case 4:
                     delete();
-                    break;
-                case 5:
-                    report2();
                     break;
                 case 0:
                     run = false;

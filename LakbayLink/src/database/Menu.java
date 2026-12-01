@@ -57,12 +57,12 @@ public class Menu {
 						BusesRecord.report2();
 						break;
 					case 3:
+						TripsRecords.tripOccupancyReport();
 						break;
 					case 4:
-						// insert
+						CollectionReport.recordedCollectionSummary();
 						break;
 					case 5:
-						// insert
 						break;
 				}
 			} catch (SQLException e) {
@@ -130,7 +130,7 @@ public class Menu {
 						BusesRecord.busRecord();
 						break;
 					case 3:
-						// insert
+						TripsRecords.TripsMenu();
 						break;
 					case 4:
 						BookingService.bookingsMenu();

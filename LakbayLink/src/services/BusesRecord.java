@@ -41,7 +41,7 @@ public class BusesRecord {
                         bus = BusesDAO.getSubtable(bus);
                         Buses.displayInfoHeader(bus.getbustype());
                         bus.displayBusInfo();
-                        // TODO: IF SEATED GET SLEEPER CHECK RECORDS
+                        // IF SEATED GET SLEEPER CHECK RECORDS
                         if (bus.getbustype().equals("Sleeper")) {
                             while (true) {
                                 System.out.print("Get Sleeper Check Records? (Y/N): ");

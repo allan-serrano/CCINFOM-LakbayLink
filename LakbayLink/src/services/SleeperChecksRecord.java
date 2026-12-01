@@ -628,7 +628,7 @@ public class SleeperChecksRecord {
             return;
         }
 
-        // TODO: add deletion checks
+        // Deletion checks
         // If a trip used this to allow a sleeper bus.
         if (check.getResult().equals("Pass")) {
             // Get the first trip that uses this bus on or after this check's date.

@@ -114,6 +114,7 @@ CREATE TABLE bookings (
  paidat DATETIME NULL,
  paymeth ENUM('Cash','GCash','Card') NULL,
  payref VARCHAR(30) NULL,
+ bookversion INT UNSIGNED NOT NULL DEFAULT 1,
  UNIQUE KEY uq_booking_receipt (payref),
  UNIQUE KEY uq_booking_active_seat (tripno,(CASE WHEN bookstat IN ('Reserved','Paid') THEN seatno ELSE NULL END)),
  UNIQUE KEY uq_booking_active_pass (tripno,(CASE WHEN bookstat IN ('Reserved','Paid') THEN passno ELSE NULL END)),

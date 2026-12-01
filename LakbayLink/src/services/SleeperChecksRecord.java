@@ -14,7 +14,6 @@ public class SleeperChecksRecord {
         BusesDAO.setConnection();
         OperatorsDAO.setConnection();
         InspectionsDAO.setConnection();
-        TripsDAO.setConnection();
         boolean run = true;
         while (run) {
             System.out.println("Sleeper Inspections=========");

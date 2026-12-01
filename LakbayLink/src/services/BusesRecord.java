@@ -1,6 +1,7 @@
 package services;
 import models.*;
 import dao.*;
+import services.*;
 
 import java.util.*;
 import java.sql.*;
@@ -28,6 +29,7 @@ public class BusesRecord {
             System.out.println("[2] Search Records");
             System.out.println("[3] Update Record");
             System.out.println("[4] Delete Record");
+            System.out.println("[5] Sleeper Checks");
             System.out.println("[0] Return");
             System.out.print("\nEnter Choice: ");
             int choice = Integer.parseInt(input.nextLine());
@@ -66,6 +68,9 @@ public class BusesRecord {
                     break;
                 case 4:
                     delete();
+                    break;
+                case 5:
+                    SleeperChecksRecord.sleeperRecords();
                     break;
                 case 0:
                     run = false;
@@ -326,7 +331,7 @@ public class BusesRecord {
         System.out.println("Preview:");
         Buses.displayInfoHeader(bustype);
         Buses.previewBusInfo(plateno, opno, fleetno, bustype, capacity, busstat, info1, info2);
-        System.out.print("Is this correct? [Y/N]");
+        System.out.print("Is this correct? [Y/N]: ");
         String ans;
 
         // Will this be pushed?
@@ -614,7 +619,7 @@ public class BusesRecord {
                                 System.out.print("Input Berth Length (cm): ");
                                 info1 = Double.parseDouble(input.nextLine());
 
-                                System.out.print("Input Berth Width (degrees): ");
+                                System.out.print("Input Berth Width (cm): ");
                                 info2 = Double.parseDouble(input.nextLine());
                                 if (info1 > 0 && info2 > 0) validity = true;
                             }
@@ -633,7 +638,7 @@ public class BusesRecord {
                     else {
                         System.out.print("Input capacity: ");
                         select = input.nextLine();
-                        if (Integer.getInteger(select) >= 0) {
+                        if (Integer.parseInt(select) >= 0) {
                             result = BusesDAO.update(select, bus.getPlateno(),choice,categoryMode);
                             if (result > 0) System.out.println("Successfully updated info");
                         }

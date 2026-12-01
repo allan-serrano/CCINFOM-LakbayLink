@@ -7,6 +7,14 @@ import services.*;
 import java.sql.*;
 import java.util.Scanner;
 
+import dao.BusesDAO;
+import dao.InspectionsDAO;
+import dao.LocationRefDAO;
+import dao.OperatorsDAO;
+import dao.PassengersDAO;
+import dao.TripStatusRefDAO;
+import dao.TripsDAO;
+
 public class Main {
 	public static void main(String[] args) {
 		Scanner scan = new Scanner(System.in);
@@ -25,6 +33,14 @@ public class Main {
 					Connection connection = DBConnection.getConnection();
 					Statement statement = connection.createStatement()
 					) {
+
+					BusesDAO.setConnection();
+					OperatorsDAO.setConnection();
+					InspectionsDAO.setConnection();
+					TripsDAO.setConnection();
+					PassengersDAO.setConnection();
+					TripStatusRefDAO.setConnection();
+					LocationRefDAO.setConnection();
 					
 					// feel free to change this to show ur part's menu
 					Menu.displayMenu(scan);

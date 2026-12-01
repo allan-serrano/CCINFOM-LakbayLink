@@ -26,6 +26,16 @@ public class Trips {
         this.arrives = arrives;
         this.fare = fare;
     }
+    public Trips(String tripno, String plateno, String orgcode, String dstcode, LocalDateTime departs, LocalDateTime arrives, BigDecimal fare, String statno){
+        this.tripno = tripno;
+        this.plateno = plateno;
+        this.orgcode = orgcode;
+        this.dstcode = dstcode;
+        this.departs = departs;
+        this.arrives = arrives;
+        this.fare = fare;
+        this.statno = statno;
+    }
 
     public String getTripno() {
         return tripno;

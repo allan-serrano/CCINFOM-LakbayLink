@@ -175,14 +175,14 @@ public class TripsRecords {
         }
 
         displaySingleTrip(original);
-        TripStatusRef currentStat = tsrDAO.getStatusByNo(original.getStatusno());
-        String statName = currentStat != null ? currentStat.getStatusname() : original.getStatusno();
+        TripStatusRef currentStat = tsrDAO.getStatusByNo(original.getStatusref());
+        String statName = currentStat != null ? currentStat.getStatusname() : original.getStatusref();
 
         boolean here = true;
         while (here) {
             original = TripsDAO.getTripByNo(tr); // refresh to catch newer saves
-            currentStat = tsrDAO.getStatusByNo(original.getStatusno());
-            statName = currentStat != null ? currentStat.getStatusname() : original.getStatusno();
+            currentStat = tsrDAO.getStatusByNo(original.getStatusref());
+            statName = currentStat != null ? currentStat.getStatusname() : original.getStatusref();
 
             System.out.println("""
                                 =======UPDATE=======
@@ -223,7 +223,7 @@ public class TripsRecords {
         }
 
         displaySingleTrip(trip);
-        TripStatusRef statRef = tsrDAO.getStatusByNo(trip.getStatusno());
+        TripStatusRef statRef = tsrDAO.getStatusByNo(trip.getStatusref());
         if (statRef == null || !"Scheduled".equalsIgnoreCase(statRef.getStatusname())) {
             System.out.println("Only erroneously 'Scheduled' trips can be deleted.");
             return;
@@ -313,7 +313,7 @@ public class TripsRecords {
 
         Trips updated = new Trips(original.getTripno(), chosen.getPlateno(), original.getOrgcode(),
                 original.getDstcode(), original.getDeparts(), original.getArrives(),
-                original.getFare(), original.getStatusno());
+                original.getFare(), original.getStatusref());
 
         if (tDAO.updateTrip(updated, original)) {
             System.out.println("Bus reassigned to " + chosen.getPlateno() + " successfully.");
@@ -400,7 +400,7 @@ public class TripsRecords {
         }
 
         Trips updated = new Trips(original.getTripno(), original.getPlateno(), newOrg, newDst,
-                newDep, newArr, newFare, original.getStatusno());
+                newDep, newArr, newFare, original.getStatusref());
 
         if (tDAO.updateTrip(updated, original)) {
             System.out.println("Trip updated successfully.");
@@ -494,7 +494,7 @@ public class TripsRecords {
                     status = "0".equals(hold) || hold.isEmpty() ? null : hold;
                     break;
                 case "7":
-                    ArrayList<Trips> matches = TripsDAO.searchTrips(null, operator, origin, destination, depL, depH, status, null, null);
+                    ArrayList<Trips> matches = TripsDAO.searchTrips(null, operator, origin, destination, depL, depH, status, null, null,null);
                     if (matches.isEmpty()) {
                         System.out.println("No matching trips found.");
                     } else {
@@ -544,7 +544,7 @@ public class TripsRecords {
         System.out.printf("| %-12s | %-12s | %-8s | %-8s | %-16s | %-16s | %10s | %-12s |\n", 
             "Trip No", "Plate No", "Origin", "Dest", "Departs", "Arrives", "Fare", "Trip No");
             for(Trips t : trips){             
-                System.out.printf("| %-12s | %-12s | %-8s | %-8s | %tF %<tR | %tF %<tR | %,.2f | %-12s |\n", t.getTripno(), t.getPlateno(),t.getOrgcode(), t.getDstcode(),t.getDeparts() , t.getArrives(), t.getFare(), t.getStatusno());
+                System.out.printf("| %-12s | %-12s | %-8s | %-8s | %tF %<tR | %tF %<tR | %,.2f | %-12s |\n", t.getTripno(), t.getPlateno(),t.getOrgcode(), t.getDstcode(),t.getDeparts() , t.getArrives(), t.getFare(), t.getStatusref());
             }
         }
         
@@ -558,7 +558,7 @@ public class TripsRecords {
                          + "departs: " + trip.getDeparts().format(dt) + "\n"
                          + "arrives: " + trip.getArrives().format(dt) + "\n"
                          + "fare   : " + trip.getFare() + "\n"
-                         + "status : " + trip.getStatusno());
+                         + "status : " + trip.getStatusref());
         }
         
         
@@ -577,23 +577,23 @@ public class TripsRecords {
             System.out.println("[0] Cancel");
             String c = input.nextLine().trim();
 
-            if ("1".equals(in)) {
+            if ("1".equals(c)) {
                 if (now.isBefore(original.getDeparts())) {
                     System.out.println("Blocked: Cannot set to Departed before departure time.");
                     return;
                 }
                 String depNo = tsrDAO.getStatusNoByName("Departed");
-                if (tDAO.updateTripStatus(original.getTripno(), depNo, original.getStatusno())) {
+                if (tDAO.updateTripStatus(original.getTripno(), depNo, original.getStatusref())) {
                     System.out.println("Status updated to Departed.");
                 }
-            } else if ("2".equals(in)) {
+            } else if ("2".equals(c)) {
                 
                 if (BookingsDAO.countActiveByTrip(original.getTripno()) > 0) {
                     System.out.println("Cannot cancel trip while Reserved or Paid bookings remain.");
                     return;
                 }
                 String canNo = tsrDAO.getStatusNoByName("Canceled");
-                if (tDAO.updateTripStatus(original.getTripno(), canNo, original.getStatusno())) {
+                if (tDAO.updateTripStatus(original.getTripno(), canNo, original.getStatusref())) {
                     System.out.println("Status updated to Canceled.");
                 }
             }
@@ -606,7 +606,7 @@ public class TripsRecords {
                     return;
                 }
                 String compNo = tsrDAO.getStatusNoByName("Completed");
-                if (tDAO.updateTripStatus(original.getTripno(), compNo, original.getStatusno())) {
+                if (tDAO.updateTripStatus(original.getTripno(), compNo, original.getStatusref())) {
                     System.out.println("Status updated to Completed.");
                 }
             }
@@ -741,7 +741,7 @@ public class TripsRecords {
 
         // trip from dao
         ArrayList<Trips> trips = TripsDAO.searchTrips(
-                null, filterOpName, filterOrg, filterDst, startDate, endDate, filterStatusNo, null, null);
+                null, filterOpName, filterOrg, filterDst, startDate, endDate, filterStatusNo, null, null,null);
 
         // departs -> trip ref
         trips.sort(Comparator.comparing(Trips::getDeparts).thenComparing(Trips::getTripno));
@@ -758,7 +758,7 @@ public class TripsRecords {
 
         boolean hasRows = false;
         for (Trips t : trips) {
-            TripStatusRef sr = tsrDAO.getStatusByNo(t.getStatusno());
+            TripStatusRef sr = tsrDAO.getStatusByNo(t.getStatusref());
             String statName = sr != null ? sr.getStatusname() : "";
             if ("Canceled".equalsIgnoreCase(statName)) {
                 continue;
@@ -820,7 +820,7 @@ public class TripsRecords {
         ArrayList<Inspections> checks = InspectionsDAO.getmatches(plateno, 2, null);
         LocalDate depDate = departs.toLocalDate();
         for (Inspections c : checks) {
-            if (!c.getCheckDate().toLocalDate().isAfter(depDate)) {
+            if (!c.getCheckDate().isAfter(depDate)) {
                 return "Pass".equalsIgnoreCase(c.getResult());
             }
         }

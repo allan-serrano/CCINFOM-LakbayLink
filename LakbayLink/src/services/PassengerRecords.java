@@ -67,7 +67,7 @@ public class PassengerRecords {
 	}
 	
 	public static boolean getChoice(String choice) throws IllegalArgumentException {
-		switch(choice) {
+		switch(choice.trim()) {
 		case "Y":
 			return true;
 

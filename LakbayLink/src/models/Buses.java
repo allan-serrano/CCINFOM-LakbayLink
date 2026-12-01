@@ -87,7 +87,7 @@ public class Buses {
 	}
 
 	public static void displaySimplifiedHeader() {
-		System.out.printf("[SEL] %-10s | %-10s | %-10s \n", "plateno", "opno", "fleetno");
+		System.out.printf("[SEL] %-10s | %-30s | %-10s \n", "plateno", "operator", "fleetno");
 	}
 
 	public static void displayReportHeader() {
@@ -106,8 +106,8 @@ public class Buses {
 			case 3: status = "Retired"; break;
 		}
 		System.out.printf("%-10s | %-10s | %-10s | %-10s | %-5d | %-12s | ", plateno, opno, fleetno, type, capacity, status);
-		if (bustype == 1) System.out.printf("%-6.2f | %-6.2f \n", info1, info2);
-		if (bustype == 2) System.out.printf("%-6.2f | f-6.2f \n", info1, info2);
+		if (bustype == 1) System.out.printf("%-7.2f | %-7.2f \n", info1, info2);
+		if (bustype == 2) System.out.printf("%-7.2f | f-7.2f \n", info1, info2);
 	}
 
 	public void displayBusInfo() {
@@ -117,7 +117,7 @@ public class Buses {
 	}
 
 	public void displaySimpleInfo() {
-		System.out.printf("%-10s | %-10s | %-10s\n", plateno, opno, fleetno);
+		System.out.printf("%-10s | %-30s | %-10s\n", plateno, operatorname, fleetno);
 	}
 
 	public void displayReportInfo() {
@@ -130,6 +130,7 @@ public class Buses {
 	public void setbustype(String bustype) {this.bustype = bustype;}
 	public void setCapacity(int capacity) {this.capacity = capacity;}
 	public void setBusstat(String busstat) {this.busstat = busstat;}
+	public void setOperator(String opname) {this.operatorname = opname;}
 	public void setPitchcm(double pitchcm) throws NullPointerException {
 		this.pitchcm = pitchcm;
 	}

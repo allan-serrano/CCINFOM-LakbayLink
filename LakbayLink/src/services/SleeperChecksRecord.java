@@ -10,7 +10,7 @@ import java.time.format.DateTimeParseException;
 public class SleeperChecksRecord {
     private static Scanner input = new Scanner(System.in);
 
-    public static void sleeperRecords() throws SQLException {
+    public static void sleeperRecords() throws SQLException, NullPointerException {
         BusesDAO.setConnection();
         OperatorsDAO.setConnection();
         InspectionsDAO.setConnection();
@@ -489,7 +489,7 @@ public class SleeperChecksRecord {
     }
 
     // update func
-    private static void update() throws SQLException {
+    private static void update() throws SQLException, NullPointerException {
         boolean validity = false;
         boolean goback = false;
         String select;
@@ -620,7 +620,7 @@ public class SleeperChecksRecord {
     }
     
     // delete func
-    private static void delete() throws SQLException {
+    private static void delete() throws SQLException, NullPointerException {
         String select;
 
         Inspections check = getInspection();

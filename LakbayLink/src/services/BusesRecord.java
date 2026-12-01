@@ -96,7 +96,7 @@ public class BusesRecord {
                 operators.get(i).displayInfo();
             }
             System.out.printf("[%3d] Cancel\n",0);
-            System.out.println("Input [] of the chosen active operator: ");
+            System.out.print("Input [] of the chosen active operator: ");
             operatorSelect = Integer.parseInt(input.nextLine());
                 if (operatorSelect <= 0) {
                     opno = null;
@@ -141,11 +141,12 @@ public class BusesRecord {
             else {
                 Buses.displaySimplifiedHeader();
                 for (int i = 0;i<busList.size();i++) {
+                    busList.get(i).setOperator(OperatorsDAO.getOperator(busList.get(i).getOpno()));
                     System.out.printf("[%3d] ",i+1);
                     busList.get(i).displaySimpleInfo();
                 }
                 System.out.printf("[%3d] Cancel\n",0);
-                System.out.println("Input [] of the chosen buses: ");
+                System.out.print("Input [] of the chosen buses: ");
 
                 busSelect = Integer.parseInt(input.nextLine());
                 if (busSelect <= 0) {
@@ -741,7 +742,7 @@ public class BusesRecord {
         }
 
         if (restricted) {
-            System.out.println("This bus has been referred to by other records and is protected from deletion!");
+            System.out.println("[!] This bus has been referred to by other records and is protected from deletion!");
             return;
         }
         
@@ -757,7 +758,7 @@ public class BusesRecord {
             }
             else if (select.equals("N"))
                 return;
-            else System.out.println("Invalid input! Please try again.");
+            else System.out.println("[!] Invalid input! Please try again.");
         }
     }
 
@@ -781,7 +782,7 @@ public class BusesRecord {
             try {
                 startDate = Inspections.getLocalDate(date);
             } catch (DateTimeParseException e) {
-                 System.out.println("\nInvalid input.\n");
+                 System.out.println("\n[!] Invalid input.\n");
             }
             
             if (startDate != null) {
@@ -795,7 +796,7 @@ public class BusesRecord {
                 }
                 else if (select.equals("N"))
                     return null;
-                else System.out.println("Invalid input! Please try again.");
+                else System.out.println("[!] Invalid input! Please try again.");
             }
         }
 
@@ -806,7 +807,7 @@ public class BusesRecord {
             try {
                 endDate = Inspections.getLocalDate(date);
             } catch (DateTimeParseException e) {
-                 System.out.println("\nInvalid input.\n");
+                 System.out.println("\n[!] Invalid input.\n");
             }
             
             if (endDate != null) {
@@ -820,7 +821,7 @@ public class BusesRecord {
                 }
                 else if (select.equals("N"))
                     return null;
-                else System.out.println("Invalid input! Please try again.");
+                else System.out.println("[!] Invalid input! Please try again.");
             }
         }
 
@@ -942,7 +943,7 @@ public class BusesRecord {
                     run = false;
                     break;
                 default:
-                    System.out.println("Invalid input;");
+                    System.out.println("[!] Invalid input;");
                     break;
             }
             
@@ -999,7 +1000,7 @@ public class BusesRecord {
                         }
                         else if (select.equals("N"))
                             return null;
-                        else System.out.println("Invalid input! Please try again.");
+                        else System.out.println("[!] Invalid input! Please try again.");
                     }
                 }
             }

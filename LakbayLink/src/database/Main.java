@@ -69,8 +69,8 @@ public class Main {
 					}
 					
 					// feel free to change this to show ur part's menu
-					// BusesRecord.busRecord();
-					SleeperChecksRecord.sleeperRecords();
+					BusesRecord.busRecord();
+					// SleeperChecksRecord.sleeperRecords();
 					break;
 				// TODO: DISCUSS WHAT TO DO WITH CONVENTIONAL EXCEPTIONS
 				} catch (IOException e) {

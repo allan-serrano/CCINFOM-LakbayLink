@@ -7,10 +7,12 @@ public class Passengers {
 	private String email;
 	private int bookingcount;
 	
-	public Passengers(String passno, String fullname, int bookingcount) {
+	public Passengers(String passno, String fullname, int bookingcount, String phone, String email) {
 		this.passno = passno;
 		this.fullname = fullname;
 		this.bookingcount = bookingcount;
+		this.phone = phone;
+		this.email = email;
 	}
 	
 	public Passengers(String passno, String fullname, String phone) {

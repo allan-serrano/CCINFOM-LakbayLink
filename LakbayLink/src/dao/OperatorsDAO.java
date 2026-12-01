@@ -57,6 +57,26 @@ public class OperatorsDAO {
 		return operators;
 	}
 
+	public static String getOperator(String opno) throws SQLException {
+		PreparedStatement statement;
+		
+		statement = connection.prepareStatement(
+				"SELECT opname FROM operators WHERE opno = ?");
+		statement.setString(1,opno);
+		ResultSet results = statement.executeQuery();
+		
+		// convert data to objects
+		// we do this to prevent data leakage from not closing statements
+		String opname = null;
+		while (results.next()) {
+			opname = results.getString("opname");
+	
+		}
+		
+		statement.close();
+		return opname;
+	}
+
 	public static ArrayList<Operators> getMatches(String input, int choice) throws SQLException {
 		PreparedStatement statement;
 		

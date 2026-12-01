@@ -10,18 +10,23 @@ import java.time.format.DateTimeParseException;
 public class PassengerRecords {
 	private static Scanner scan = new Scanner(System.in);
 	
-	private static final String PASSENGER_FORMAT = "%5s  %8s  %-25s  %-15s  %-30s%n";
-	private static final String PASSENGER_SINGLE_FORMAT = "%8s  %-25s  %-15s  %-30s%n";
-	private static final String PASSENGER_REPORT_FORMAT = "%5s %8s  %-25s  %-15s\n";
+	private static final String PASSENGER_FORMAT = "%-11s  %-15s  %-26s  %-22s  %-30s%n";
+	private static final String PASSENGER_SINGLE_FORMAT = "%-15s  %-26s  %-22s  %-30s%n";
+	private static final String PASSENGER_REPORT_FORMAT = "%-11s  %-15s  %-26s  %-23s%n";
 	
 	public static void displayPassengerHeader() {
 	    System.out.printf(PASSENGER_FORMAT,
-	            "no.", "passno", "fullname", "phone", "email");
+	            "Index No.", "Passenger No.", "Full Name", "Phone Number", "Email");
 	}
 	
 	public static void displayPassengerSingleHeader() {
 	    System.out.printf(PASSENGER_SINGLE_FORMAT,
-	            "passno", "fullname", "phone", "email");
+	            "Passenger No.", "Full Name", "Phone Number", "Email");
+	}
+	
+	public static void displayReportHeader() {
+		System.out.printf(PASSENGER_REPORT_FORMAT,
+	            "Index No.", "Passenger No.", "Full Name", "Booking Count");
 	}
 	
 	public static void displayPassenger(Passengers passenger, int ctr) {
@@ -53,11 +58,6 @@ public class PassengerRecords {
 	            email);
 	}
 	
-	public static void displayReportHeader() {
-		System.out.printf(PASSENGER_REPORT_FORMAT,
-	            "no.", "passno", "fullname", "booking_count");
-	}
-	
 	public static void displayReportPassenger(Passengers passenger, int ctr) {
 		System.out.printf(PASSENGER_REPORT_FORMAT,
 	            "[" + ctr + "]",
@@ -67,7 +67,7 @@ public class PassengerRecords {
 	}
 	
 	public static boolean getChoice(String choice) throws IllegalArgumentException {
-		switch(choice) {
+		switch(choice.trim()) {
 		case "Y":
 			return true;
 
@@ -90,8 +90,7 @@ public class PassengerRecords {
 							+ "\n[2] Update"
 							+ "\n[3] Search"
 							+ "\n[4] Delete"
-							+ "\n[5] Passenger Bookings"
-							+ "\n[6] Go Back");
+							+ "\n[5] Go Back");
 			
 			int choice = 0;
 			
@@ -102,9 +101,12 @@ public class PassengerRecords {
 					String input = scan.nextLine();
 					choice = Integer.parseInt(input);
 								
-					if (choice <= 0 || choice > 6) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
+					if (choice <= 0 || choice > 5) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
 						break;
-				} catch(IllegalArgumentException e) {
+				} catch(NumberFormatException e) {
+					System.out.println("\n[!] Invalid input! Please try again.");
+				}
+				catch(IllegalArgumentException e) {
 						System.out.println("\n" + e.getMessage());
 				}
 			}
@@ -118,22 +120,19 @@ public class PassengerRecords {
 						update();
 						break;
 					case 3:
-						search();
+						mainSearch();
 						break;
 					case 4:
 						delete();
 						break;
 					case 5:
-						passenger_bookings();
-						break;
-					case 6:
 						break;
 				}
 			} catch (NullPointerException e) {
 				System.out.println("\n" + e.getMessage());
 			}
 			
-			if(choice != 6) {
+			if(choice != 5) {
 				String goback;
 				boolean quit = false;
 				while(true) {
@@ -154,21 +153,88 @@ public class PassengerRecords {
 		}
 	}
 	
+	public static String getNameInput() {
+		String name;
+		while(true) {
+			try {
+				System.out.print("Last Name: ");
+				name = scan.nextLine().trim();
+				
+				if(name.isEmpty()) throw new IllegalArgumentException("[!] Field cannot be empty.");
+				if(name.matches(".*\\d.*")) throw new IllegalArgumentException("[!] Field cannot have numbers.");
+				break;
+			} catch(IllegalArgumentException e) {
+				System.out.println("\n" + e.getMessage() + "\n");
+			}
+		}
+		
+		while(true) {
+			try {
+				System.out.print("First Name: ");
+				String temp  = scan.nextLine().trim();
+							
+				if(temp.isEmpty()) throw new IllegalArgumentException("[!] Field cannot be empty.");
+				if(temp.matches(".*\\d.*")) throw new IllegalArgumentException("[!] Field cannot have numbers.");
+				
+				name =  temp + " " + name;
+				break;
+			} catch(IllegalArgumentException e) {
+				System.out.println("\n" + e.getMessage() + "\n");
+			}
+		}
+		
+		return name;
+	}
+	
+	public static String getPhoneInput() {
+		String phone;
+		while(true) {
+			try {
+				System.out.print("Phone Number [09XXXXXXXXX]: ");
+				phone = scan.nextLine().trim();
+							
+				if(phone.isEmpty()) throw new IllegalArgumentException("[!] Field cannot be empty.");
+				if(!phone.matches("09\\d{9}")) throw new IllegalArgumentException("[!] Invalid phone number format.");
+				break;
+			} catch(IllegalArgumentException e) {
+				System.out.println("\n" + e.getMessage() + "\n");
+			}
+		}
+		
+		return phone;
+	}
+	
+	public static String getEmailInput() {
+		String email;
+		while(true) {
+			try {
+				System.out.print("Email: ");
+				email = scan.nextLine().trim();
+							
+				if(email.isEmpty()) throw new IllegalArgumentException("[!] Field cannot be empty.");
+				if(!email.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) throw new IllegalArgumentException("[!] Invalid email address format.");
+				break;
+			} catch(IllegalArgumentException e) {
+				System.out.println("\n" + e.getMessage() + "\n");
+			}
+		}
+		
+		return email;
+	}
+	
 	public static void registration() throws SQLException{		
 			System.out.println("\n============"
 					+ "\nREGISTRATION"
 					+ "\n============\n");
 			
-			// get name
-			System.out.print("Last Name: ");
-			String name = scan.nextLine();
+			String name;
+			String phone;
 			
-			System.out.print("First Name: ");
-			name = scan.nextLine() + " " + name;
+			// get name
+			name = getNameInput();
 			
 			// get number
-			System.out.print("Phone Number: ");
-			String phone = scan.nextLine();
+			phone = getPhoneInput();
 			
 			// get email
 			String hasEmail;
@@ -180,8 +246,8 @@ public class PassengerRecords {
 					hasEmail = scan.nextLine().trim().toUpperCase();
 					
 					if(getChoice(hasEmail)) {
-						System.out.print("Email: ");
-						email = scan.nextLine();
+						
+						email = getEmailInput();
 					}
 					break;
 				} catch(IllegalArgumentException e) {
@@ -192,14 +258,14 @@ public class PassengerRecords {
 			String id = PassengersDAO.generateID();
 			int inserted = PassengersDAO.insert(name, id, phone, email);
 			
-			if(inserted > 0) System.out.println("\nSuccessfully Registered!");
+			if(inserted > 0) 
+			{
+				System.out.println("\nSuccessfully Registered!\n");
+				displayPassengerSingle(PassengersDAO.getPassenger(id));
+			}
 	}
 	
-	// TODO: cover case where there is a number format exception for choosing match.
 	public static Passengers search() throws SQLException, NullPointerException{
-		System.out.println("\n======"
-						+"\nSEARCH"
-						+"\n======");
 		System.out.println("\nSearch By:");
 		System.out.println("[1] - Passenger Number"
 								+ "\n[2] - Name"
@@ -243,10 +309,24 @@ public class PassengerRecords {
 			displayPassenger(passenger, ctr);
 			ctr++;
 		}
-		System.out.println("  [0]  NO MATCH");
+		System.out.println("[0]          NO MATCH");
 		
-		System.out.print("\nEnter the index of your correct match: ");
-		int index = Integer.parseInt(scan.nextLine());
+		int index;
+		// input error control
+		while(true) {
+			try {
+				System.out.print("\nEnter the index of your correct match: ");
+				index = Integer.parseInt(scan.nextLine());
+										
+				if (index < 0 || index > passengers.size()) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
+					break;
+			} catch(NumberFormatException e)  {
+				System.out.println("\n[!] Invalid input! Please try again.");
+			}
+			catch(IllegalArgumentException e) {
+					System.out.println("\n" + e.getMessage());
+			}
+		}
 		
 		if(index == 0) throw new NullPointerException("[!] No matching record was found.");
 		
@@ -256,6 +336,148 @@ public class PassengerRecords {
 		System.out.println("\nPassenger Details\n");
 		displayPassengerSingle(passenger);
 		return passenger;
+	}
+	
+	public static Passengers mainSearch() throws SQLException, NullPointerException{
+		System.out.println("\n======"
+				+"\nSEARCH"
+				+"\n======");
+		
+		ArrayList<Passengers> passengers = PassengersDAO.getAllPassengers();
+		
+		if(passengers.isEmpty()) {
+			throw new NullPointerException("[!] List cannot be generated as there are no records available.");
+        }
+		
+		int ctr = 1;
+		
+		displayPassengerHeader();
+		for (Passengers passenger : passengers) {
+			displayPassenger(passenger, ctr);
+			ctr++;
+		}
+		System.out.println("[0]          NO MATCH");
+			
+		int choice;
+		
+		System.out.println("\n[1] - Filter"
+				+ "\n[2] - Choose Match");
+		
+		// input error control
+				while(true) {
+					try {
+						System.out.print("\nChoice: ");
+						String input = scan.nextLine();
+						choice = Integer.parseInt(input);
+							
+						if (choice <= 0 || choice > 2) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
+						break;
+					} catch(NumberFormatException e) {
+						System.out.println("\n[!] Invalid input! Please try again.");
+					}
+					catch(IllegalArgumentException e) {
+						System.out.println("\n" + e.getMessage());
+					}
+				}
+			
+		if(choice == 1) {
+			System.out.println("\nFilter By:");
+			System.out.println("[1] - Passenger Number"
+									+ "\n[2] - Name"
+									+ "\n[3] - Telephone Number");
+			
+			// input error control
+			while(true) {
+				try {
+					System.out.print("\nChoice: ");
+					String input = scan.nextLine();
+					choice = Integer.parseInt(input);
+						
+					if (choice <= 0 || choice > 3) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
+					break;
+				} catch(NumberFormatException e) {
+					System.out.println("\n[!] Invalid input! Please try again.");
+				}
+				catch(IllegalArgumentException e) {
+					System.out.println("\n" + e.getMessage());
+				}
+			}
+				
+			// get passno/name/phone no.
+			System.out.print("Input: ");
+			passengers = PassengersDAO.getMatches(scan.nextLine(), choice);
+				
+			// print matches
+			ctr = 1;
+			
+			if(passengers.isEmpty()) {
+				throw new NullPointerException("[!] List cannot be generated as there are no records that match the inputs.");
+	        }
+			
+			System.out.println("\n======="
+						+"\nMATCHES"
+						+"\n=======\n");
+			displayPassengerHeader();
+			for (Passengers passenger : passengers) {
+				displayPassenger(passenger, ctr);
+				ctr++;
+			}
+			System.out.println("[0]          NO MATCH");
+			
+			int index;
+			// input error control
+			while(true) {
+				try {
+					System.out.print("\nEnter the index of your correct match: ");
+					index = Integer.parseInt(scan.nextLine());
+											
+					if (index < 0 || index > passengers.size()) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
+						break;
+				} catch(NumberFormatException e)  {
+					System.out.println("\n[!] Invalid input! Please try again.");
+				}
+				catch(IllegalArgumentException e) {
+						System.out.println("\n" + e.getMessage());
+				}
+			}
+			
+			if(index == 0) throw new NullPointerException("[!] No matching record was found.");
+			
+			// display one record of passenger
+			Passengers passenger = passengers.get(index - 1);
+			
+			System.out.println("\nPassenger Details\n");
+			displayPassengerSingle(passenger);
+			return passenger;
+		}
+		else {
+			int index;
+			// input error control
+			while(true) {
+				try {
+					System.out.print("\nEnter the index of your correct match: ");
+					index = Integer.parseInt(scan.nextLine());
+											
+					if (index < 0 || index > passengers.size()) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
+						break;
+				} catch(NumberFormatException e)  {
+					System.out.println("\n[!] Invalid input! Please try again.");
+				}
+				catch(IllegalArgumentException e) {
+						System.out.println("\n" + e.getMessage());
+				}
+			}
+			
+			if(index == 0) throw new NullPointerException("[!] No matching record was found.");
+			
+			// display one record of passenger
+			Passengers passenger = passengers.get(index - 1);
+			
+			System.out.println("\nPassenger Details\n");
+			displayPassengerSingle(passenger);
+			return passenger;
+		}
+		
 	}
 	
 	public static void update() throws SQLException, NullPointerException{
@@ -276,7 +498,7 @@ public class PassengerRecords {
 				// get choice
 				while(true) {
 					try {
-						System.out.print(NP.getMessage() + " Try again? [Y/N]: ");
+						System.out.print("\n" + NP.getMessage() + " Try again? [Y/N]: ");
 						String choice = scan.nextLine().toUpperCase();
 						
 						if(!getChoice(choice)) break searchLoop;
@@ -318,24 +540,19 @@ public class PassengerRecords {
 		
 		switch(choice) {
 			case 1: 
-				System.out.print("Last Name: ");
-				new_input = scan.nextLine();
-				
-				System.out.print("First Name: ");
-				new_input = scan.nextLine() + " " + new_input;
+				new_input = getNameInput();
 				break;
 			case 2:
-				System.out.print("New Phone: ");
-				new_input = scan.nextLine();
+				new_input = getPhoneInput();
 				break;
 			case 3:
-				System.out.print("New Email: ");
-				new_input = scan.nextLine();
+				new_input = getEmailInput();
 				break;
 		}
 		
 		PassengersDAO.updatePassenger(new_input, passenger.getPassno(), choice);
 		System.out.println("\nSuccessfully edited!");
+		displayPassengerSingle(PassengersDAO.getPassenger(passenger.getPassno()));
 	}
 	
 	public static void delete() throws SQLException, NullPointerException {
@@ -356,7 +573,7 @@ public class PassengerRecords {
 	            // get choice
 	            while (true) {
 	                try {
-	                    System.out.print(NP.getMessage() + " Try again? [Y/N]: ");
+	                    System.out.print("\n" + NP.getMessage() + " Try again? [Y/N]: ");
 	                    String choice = scan.nextLine().toUpperCase();
 
 	                    if (!getChoice(choice)) break searchLoop;
@@ -437,7 +654,7 @@ public class PassengerRecords {
         		String input = scan.nextLine();
         		
         		if(input.isEmpty()) minThreshold = 0;
-        		else Integer.parseInt(scan.nextLine());
+        		else minThreshold = Integer.parseInt(input.trim());
         		
         		if (minThreshold < 0) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
         		break;
@@ -459,12 +676,49 @@ public class PassengerRecords {
         	System.out.println("\n[!] Report cannot be generated as there are no records that match the inputs.");
         }
         else {
-        	int ctr = 0;
+        	int ctr = 1;
             displayReportHeader();
             for(Passengers passenger : passengers) {
             	displayReportPassenger(passenger, ctr);
             	ctr++;
             }
+            
+            System.out.println("\n\nReport: Passenger Booking Activity has successfully generated.");
+            
+            while (true) {
+    	        try {
+    	            System.out.print("View a passenger's record? [Y/N]: ");
+    	            String choice = scan.nextLine().toUpperCase();
+
+    	            if (getChoice(choice)) {
+    	            	int index;
+    	    			// input error control
+    	    			while(true) {
+    	    				try {
+    	    					System.out.print("\nEnter the index of your correct match: ");
+    	    					index = Integer.parseInt(scan.nextLine());
+    	    											
+    	    					if (index < 1 || index > passengers.size()) throw new IllegalArgumentException("[!] Invalid input! Please try again.");
+    	    						break;
+    	    				} catch(NumberFormatException e)  {
+    	    					System.out.println("\n[!] Invalid input! Please try again.");
+    	    				}
+    	    				catch(IllegalArgumentException e) {
+    	    						System.out.println("\n" + e.getMessage());
+    	    				}
+    	    			}
+    	    			
+    	    			// display one record of passenger
+    	    			Passengers passenger = passengers.get(index - 1);
+    	    			
+    	    			System.out.println("\nPassenger Details\n");
+    	    			displayPassengerSingle(passenger);
+    	            }
+    	            break;
+    	        } catch (IllegalArgumentException e) {
+    	            System.out.println("\n" + e.getMessage() + "\n");
+    	        }
+    	    }
         }
 	}
 }

@@ -33,6 +33,7 @@ public class Main {
 					Connection connection = DBConnection.getConnection();
 					Statement statement = connection.createStatement()
 					) {
+<<<<<<< HEAD
 
 					BusesDAO.setConnection();
 					OperatorsDAO.setConnection();
@@ -41,6 +42,8 @@ public class Main {
 					PassengersDAO.setConnection();
 					TripStatusRefDAO.setConnection();
 					LocationRefDAO.setConnection();
+=======
+>>>>>>> origin/BookingsModelAndService
 					
 					// feel free to change this to show ur part's menu
 					Menu.displayMenu(scan);
